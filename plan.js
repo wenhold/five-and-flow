@@ -13,7 +13,7 @@ const PHASES = ['Foundation', 'Build', 'Strong'];
 /* [work, rest, hold] in seconds at normal effort. Rest eases at weeks 5 and 9, when harder moves arrive. */
 const LADDER = [[30, 25, 20], [30, 20, 25], [35, 20, 30], [40, 20, 35], [35, 20, 30], [40, 20, 35], [40, 15, 40], [45, 15, 45], [40, 20, 40], [40, 15, 45], [45, 15, 50], [50, 15, 60]];
 /* The same main lift stays for four weeks so that progress can be felt; everything else rotates. */
-const ANCHOR = { squat: ['tempo', 'goblet', 'gobletpause'], hinge: ['kbdl', 'kbsumo', 'slrdld'], pull: ['dbrow', 'armrow', 'armrowpause'] };
+const ANCHOR = { squat: ['tempo', 'goblet', 'gobletpause'], hinge: ['dbrdl', 'rdlpause', 'rdlslow'], pull: ['dbrow', 'armrow', 'armrowpause'] };
 const ANCHORS = new Set(Object.values(ANCHOR).flat());
 const EFFORT = {
   easy: { shift: -1, work: .85, rest: 1.4, hold: .75, brk: 40 },
@@ -36,14 +36,15 @@ function allowed(ex, p) {
     (no('j') && !p.jumps) || (no('w') && p.sore.includes('w')) || (no('n') && p.sore.includes('n')) || (no('b') && p.sore.includes('b')));
 }
 const pushLevel = (week, shift, p) => clamp(p.push + Math.floor((Math.min(week, 12) - 1) / 3) + shift, 1, 5);
+/* Moves shown by the woman come first. The others are used only where none of hers suits the settings. */
+const women = l => l.some(e => e.her) ? l.filter(e => e.her) : l;
 function pool(slot, week, effort, p) {
-  const shift = EFFORT[effort].shift, list = Object.values(EX).filter(e => e.slot === slot && allowed(e, p) && !ANCHORS.has(e.id) && !(effort === 'easy' && e.has('j')));
+  const shift = EFFORT[effort].shift; let list = Object.values(EX).filter(e => e.slot === slot && allowed(e, p) && !(effort === 'easy' && e.has('j')));
+  list = women(list); const free = list.filter(e => !ANCHORS.has(e.id)); if (free.length) list = free;
   let L = slot === 'push' ? pushLevel(week, shift, p) : clamp(phaseOf(week) + 1 + shift, 1, 3), out = [];
   if (slot === 'push') { while (L > 0 && !(out = list.filter(e => e.level === L)).length) L--; }
   else { out = list.filter(e => e.level === L); for (let k = L - 1; k > 0 && out.length < 6; k--) out = out.concat(list.filter(e => e.level === k)); if (L === 1 && week > 2 && effort !== 'easy') out = out.concat(list.filter(e => e.level === 2)); }
   if (!out.length) out = list;
-  /* Prefer moves with a moving clip where there are enough. Harder still-picture moves stay in, so the level doesn't drop. */
-  const seen = out.filter(e => e.clip || (L > 1 && e.level === L)); if (seen.filter(e => e.clip).length > 2) out = seen;
   return out.sort((a, b) => hash(a.id) - hash(b.id));
 }
 /* One exercise per slot. Position in the rotation moves on every time a slot is used, so nothing returns until its pool is used up. */
@@ -69,7 +70,7 @@ function pickDay(week, day, effort, p, swaps = {}) {
 }
 function swapFor(item, session, p) {
   const inUse = new Set(session.items.map(i => i.ex.id)), max = item.slot === 'push' ? item.ex.level : Math.max(item.ex.level, 1);
-  const c = Object.values(EX).filter(e => e.slot === item.slot && allowed(e, p) && e.level <= max).sort((a, b) => hash(a.id) - hash(b.id));
+  const c = women(Object.values(EX).filter(e => e.slot === item.slot && allowed(e, p) && e.level <= max)).sort((a, b) => hash(a.id) - hash(b.id));
   const at = c.findIndex(e => e.id === item.ex.id);
   for (let k = 1; k <= c.length; k++) { const e = c[(at + k) % c.length]; if (!inUse.has(e.id)) return e.id; }
   return null;
@@ -82,7 +83,7 @@ const secsFor = (ex, t) => {
 };
 const cost = (ex, t) => secsFor(ex, t) * (ex.has('s') ? 2 : 1) + (ex.has('s') ? SWITCH : 0);
 function mobility(kind, zone, week, day, n, secs, p) {
-  const ok = Object.values(EX).filter(e => e.slot === kind && allowed(e, p) && (zone === 'a' || e.has(zone) || (kind === 'warm' && e.has('a'))));
+  const ok = women(Object.values(EX).filter(e => e.slot === kind && allowed(e, p) && (zone === 'a' || e.has(zone) || (kind === 'warm' && e.has('a')))));
   ok.sort((a, b) => hash(a.id + kind) - hash(b.id + kind));
   const out = []; let left = n, at = (week * 5 + day * 3) % ok.length;
   for (let k = 0; k < ok.length && left > 0; k++) { const e = ok[(at + k) % ok.length], c = e.has('s') ? 2 : 1; if (c <= left) { out.push({ ex: e, secs }); left -= c; } }

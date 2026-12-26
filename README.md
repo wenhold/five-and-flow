@@ -16,11 +16,11 @@ No personal details are stored in this repository.
 | Effort | Easy, Normal or Intense changes the moves, work, rest and hold times |
 | Week | 30 s work / 25 s rest in week 1, up to 50 s / 15 s in week 12. Harder moves arrive in weeks 5 and 9 |
 
-The main squat, deadlift and row stay for four weeks. Other moves rotate. The kettlebell is only used for deadlifts, hip thrusts and goblet squats. Push-ups climb five steps: wall, knees, raised surface, slow lowering, full.
+The main squat, deadlift and row stay for four weeks. Other moves rotate. The kettlebell is only used for goblet squats, weighted glute bridges and, as an option, Romanian deadlifts. Push-ups climb five steps: counter, table, sofa, slow lowering, full. Moves with the woman's clips are always chosen first; the others are used only where none of hers suits the settings.
 
 ## Files
 
-- `exercises.js`: 234 moves with instructions, levels, equipment and picture names
+- `exercises.js`: 286 moves with instructions, levels, equipment and picture names
 - `anim/`: moving clips of a woman, used where one exists for the move
 - `img/`: still pictures, one for each position of a move
 - `tools/clips.py`: rebuilds `anim/` and `img/w-*` from the OpenReps `gh-pages` branch
