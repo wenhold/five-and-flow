@@ -34,6 +34,8 @@ The main squat, deadlift and row stay for four weeks. Other moves rotate. The ke
 
 In the repository's Settings, open Pages, choose "Deploy from a branch", then `main` and `/ (root)`. On a free GitHub account the repository has to be public first.
 
+After changing a script or the styles, raise the `?v=` number in `index.html`, so that browsers fetch the new files instead of their saved copies.
+
 ## Clips and pictures
 
 - Moving clips: exercise animations by [OpenReps](https://github.com/murillowelsi/openreps), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed here: skin colour added, resized, and most clips slowed down.

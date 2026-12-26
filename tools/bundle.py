@@ -6,4 +6,4 @@ open(os.path.join(D, 'pictures.js'), 'w').write('const PICS = ' + json.dumps(pic
 shutil.copytree(os.path.join(HERE, 'anim'), os.path.join(D, 'anim'), dirs_exist_ok=True)
 for f in ('exercises.js', 'plan.js', 'app.js', 'styles.css'): shutil.copy(os.path.join(HERE, f), D)
 page = open(os.path.join(HERE, 'index.html')).read()
-open(os.path.join(D, 'index.html'), 'w').write(page.replace('<script src="exercises.js">', '<script src="pictures.js"></script>\n<script src="exercises.js">'))
+open(os.path.join(D, 'index.html'), 'w').write(page.replace('<script src="exercises.js', '<script src="pictures.js"></script>\n<script src="exercises.js'))
