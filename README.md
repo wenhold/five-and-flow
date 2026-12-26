@@ -22,9 +22,9 @@ The main squat, deadlift and row stay for four weeks. Other moves rotate. The ke
 
 - `exercises.js`: 286 moves with instructions, levels, equipment and picture names
 - `anim/`: moving clips of a woman, used where one exists for the move
-- `img/`: still pictures, one for each position of a move
+- `img/`: still pictures of a woman, one for each position of a move
 - `tools/clips.py`: rebuilds `anim/` and `img/w-*` from the OpenReps `gh-pages` branch
-- `tools/pictures.py`: rebuilds `img/` from a clone of the RepDB repository
+- `tools/figure/`: poses and renders the still pictures in `img/` with Blender (see its README)
 - `tools/bundle.py`: writes `dist/`, a copy with all still pictures in one file
 - `plan.js`: weekly structure, progression and session timing
 - `app.js`, `styles.css`, `index.html`: the interface and HIIT timer
@@ -39,7 +39,8 @@ After changing a script or the styles, raise the `?v=` number in `index.html`, s
 ## Clips and pictures
 
 - Moving clips: exercise animations by [OpenReps](https://github.com/murillowelsi/openreps), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed here: skin colour added, resized, and most clips slowed down.
-- Still pictures: [Exercise data by RepDB (repdb.co)](https://repdb.co), free tier. The pictures are free to use inside an app with this credit. They may not be republished as a dataset or used as input for generative AI. See the [RepDB licence](https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md).
+- Still pictures: drawn for this app with `tools/figure/`. The woman is built from the [MakeHuman](http://www.makehumancommunity.org) base mesh, shape targets and skeleton as packaged in [MPFB2](https://github.com/makehumancommunity/mpfb2), [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+- In both, the red areas are the muscles a move works. In stretches they are the muscles being stretched.
 
 ## Safety
 

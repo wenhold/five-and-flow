@@ -4,7 +4,7 @@
           w loads wrists · n deep knee bend · b loads lower back · l/u/a warm-up and stretch areas: lower, upper, all
    picture: "*1" or "*3" gives the number of positions; the default is 2.
      "@name" is a moving clip of a woman: anim/name.webp, with its positions in img/w-name-1.webp and so on (tools/clips.py, from OpenReps).
-     "name" is a set of still pictures: img/name-1.webp and so on (tools/pictures.py, from RepDB).
+     "name" is a set of still pictures of the same woman: img/name-1.webp and so on (tools/figure/, rendered for this app).
    Only add a move that has a picture of that exact move. */
 const EX = {};
 const x = (id, name, slot, level, flags, picture, steps, easier = '') => {
