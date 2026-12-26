@@ -1,11 +1,11 @@
 /* Turns week + day + length + effort into a timed session. Nothing here touches the page. */
 const DAYS = [
-  { name: 'Legs and glutes', zones: 'Legs, glutes, core', warm: 'l', icon: 'goblet', slots: ['squat*', 'hinge*', 'sidehip', 'lunge', 'bridge', 'plank', 'squat', 'cardio', 'sidehip', 'flex', 'bridge'] },
-  { name: 'Chest and arms', zones: 'Chest, shoulders, arms', warm: 'u', icon: 'kneepush', slots: ['push', 'bi', 'shoulder', 'tri', 'chest', 'bi', 'push', 'shoulder', 'plank', 'tri', 'chest'] },
-  { name: 'Core and cardio', zones: 'Core, heart rate', warm: 'a', icon: 'climber', slots: ['plank', 'cardio', 'flex', 'oblique', 'cardio', 'prone', 'plank', 'cardio', 'flex', 'oblique', 'cardio'] },
-  { name: 'Back and glutes', zones: 'Back, glutes, arms', warm: 'u', icon: 'birddog', slots: ['pull*', 'bridge', 'prone', 'sidehip', 'pull', 'hinge', 'bi', 'prone', 'bridge', 'oblique', 'pull'] },
-  { name: 'Full body', zones: 'Everything', warm: 'a', icon: 'ohlunge', slots: ['lunge', 'push', 'pull', 'flex', 'bridge', 'shoulder', 'cardio', 'tri', 'squat', 'pull', 'oblique'] },
-  { name: 'Stretch', zones: 'Hips, back, chest, hamstrings', warm: '', icon: 'child', slots: [] }
+  { name: 'Legs and glutes', zones: 'Legs, glutes, core', warm: 'l', slots: ['squat*', 'hinge*', 'sidehip', 'lunge', 'bridge', 'plank', 'squat', 'cardio', 'sidehip', 'flex', 'bridge'] },
+  { name: 'Chest and arms', zones: 'Chest, shoulders, arms', warm: 'u', slots: ['push', 'bi', 'shoulder', 'tri', 'chest', 'bi', 'push', 'shoulder', 'plank', 'tri', 'chest'] },
+  { name: 'Core and cardio', zones: 'Core, heart rate', warm: 'a', slots: ['plank', 'cardio', 'flex', 'oblique', 'cardio', 'prone', 'plank', 'cardio', 'flex', 'oblique', 'cardio'] },
+  { name: 'Back and glutes', zones: 'Back, glutes, arms', warm: 'u', slots: ['pull*', 'bridge', 'prone', 'sidehip', 'pull', 'hinge', 'bi', 'prone', 'bridge', 'oblique', 'pull'] },
+  { name: 'Full body', zones: 'Everything', warm: 'a', slots: ['lunge', 'push', 'pull', 'flex', 'bridge', 'shoulder', 'cardio', 'tri', 'squat', 'pull', 'oblique'] },
+  { name: 'Stretch', zones: 'Hips, back, chest, hamstrings', warm: '', slots: [] }
 ];
 const ZONE = { squat: 'Legs', lunge: 'Legs', hinge: 'Glutes', bridge: 'Glutes', sidehip: 'Glutes', push: 'Chest', chest: 'Chest', shoulder: 'Arms', tri: 'Arms', bi: 'Arms',
   pull: 'Back', prone: 'Back', plank: 'Core', flex: 'Core', oblique: 'Core', cardio: 'Cardio', warm: 'Warm-up', stretch: 'Stretch', rest: 'Stretch' };

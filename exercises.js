@@ -1,255 +1,270 @@
 /* Exercise library.
-   x(id, name, slot, level, flags, poseA, poseB, steps, easier)
-   flags: s one side at a time · h hold · j jump · d dumbbells · k kettlebell · c chair or sofa
-          w loads wrists · n deep knee bend · b loads lower back · L one of the original favourites · F front view
-          W wall behind · V wall in front · C box under hands · B box under feet
-   Poses are "torso;armA;armB;legA;legB@anchor". Angles are compass degrees (0 up, 90 right, 180 down).
-   Each limb is "upper,lower". An empty limb copies the first one. See figures.js. */
+   x(id, name, slot, level, flags, picture, steps, easier)
+   flags: s one side at a time · h hold · j jump · d dumbbells · k kettlebell · c chair, sofa or step
+          w loads wrists · n deep knee bend · b loads lower back · l/u/a warm-up and stretch areas: lower, upper, all
+   picture: files img/<picture>-1.webp, -2, -3. "*1" or "*3" gives the number of positions; the default is 2.
+   Pictures come from RepDB (repdb.co), prepared by tools/pictures.py. Only add a move that has a picture of that exact move. */
 const EX = {};
-const x = (id, name, slot, level, flags, a, b, steps, easier = '') =>
-  EX[id] = { id, name, slot, level, flags, a, b, steps: steps.split('|'), easier, has: f => flags.includes(f) };
-
-/* Reused poses */
-const STAND = '0;178,176;182,184;178,180;182,180@f', FSTAND = '0;170,175;190,185;172,178;188,182@b';
-const PLANK = '69;180,180;;249,249;@h', KPLANK = '56;180,180;;236,300;@h', EPLANK = '80;180,90;;260,260;@h';
-const QUAD = '76;180,180;;180,270;@h', BEAR = '86;180,180;;140,250;@h', DOG = '130;130,130;;214,214;@h';
-const LIE = '270;90,90;;90,90;@b', LIEBENT = '270;90,90;;40,140;@f', PRONE = '90;90,90;;270,270;@b';
-const BRIDGE = '232;90,90;;80,186;@f', DEADBUG = '270;0,0;;0,90;@b', TALLKNEE = '0;178,176;;180,270;@k';
-const RPLANK = '292;180,180;;112,112;@h', TABLE = '284;180,180;;90,180;@h', LUNGE = '4;178,176;;94,182;190,262@f';
-const HINGE = '65;180,180;;150,190;@f', CHILD = '96;93,93;;106,270;@k', SEAT = '0;150,120;;90,90;@b';
+const x = (id, name, slot, level, flags, picture, steps, easier = '') => {
+  const [pic, n] = picture.split('*');
+  EX[id] = { id, name, slot, level, flags, pic, n: +(n || 2), steps: steps.split('|'), easier, has: f => flags.includes(f) };
+};
 
 /* ---------- Legs: squats ---------- */
-x('sumo','Sumo Squat','squat',1,'LFn','0;170,175;190,185;160,172;200,188@b','0;140,240;220,120;112,178;248,182@b','Stand wide with toes turned out.|Bend the knees over the toes and lower until thighs are near level.|Push the floor away to stand tall.','Go only halfway down.');
-x('tempo','Slow Squats','squat',1,'n',STAND,'28;95,95;;104,200;@f','Feet hip-width, weight through the whole foot.|Take 3 seconds to lower.|Stand up in 1 second and squeeze your glutes.','Sit back to a chair and stand again.');
-x('wallsit','Wall Sit','squat',1,'LhnW','0;150,60;;92,180;@b','0;150,60;;92,180;@b','Back flat on the wall, feet a step forward.|Slide down until your knees are close to 90 degrees.|Breathe steadily and keep your heels down.','Sit higher on the wall.');
-x('sidewalk','Side Squat Walk','squat',1,'LFn','0;140,240;220,120;135,185;225,175@b','0;140,240;220,120;110,175;215,175@b','Sit into a half squat.|Step sideways for 3 steps, then come back.|Stay low and keep tension between steps.','Stand a little taller.');
-x('goblet','Kettlebell Goblet Squat','squat',2,'kn','0;160,30;;178,180;182,180@f','18;160,30;;104,200;@f','Hold the kettlebell by its horns against your chest.|Lower for 3 seconds with elbows inside the knees.|Drive up without letting the bell drift forward.','Use one 3 kg dumbbell.');
-x('sumopulse','Sumo Squat Pulses','squat',2,'LFn','0;140,240;220,120;118,178;242,182@b','0;140,240;220,120;104,176;256,184@b','Drop into a sumo squat.|Pulse a few centimetres up and down.|Keep your chest up and knees pressed out.','Come up to stand every 5 pulses.');
-x('kneelsquat','Kneel to Squat','squat',2,'Ln','8;95,95;;96,184;190,266@f','28;95,95;;104,200;@f','Start in a low squat.|Step one knee down, then the other.|Step back up to the squat without standing.','Stand up fully between reps.');
-x('wallext','Wall Sit Extensions','squat',2,'LnW','0;150,60;;92,180;@b','0;150,60;;92,100;92,180@b','Hold a wall sit.|Straighten one knee without shifting your hips.|Lower and swap legs.','Slide higher up the wall.');
-x('slwall','Single-Leg Wall Sit','squat',3,'LshnW','0;150,60;;92,100;92,180@b','0;150,60;;92,95;92,180@b','Set a wall sit with feet close together.|Lift one foot and hold it out.|Keep both hips level.','Rest the lifted heel lightly on the floor.');
-x('pistol','Partial Pistol Squats','squat',3,'Lsn','0;95,95;;165,160;182,180@g','24;92,92;;95,95;108,200@g','Stand on one leg with the other reaching forward.|Lower a third to halfway with control.|Press through the whole foot to stand.','Tap down to a chair.');
-x('gobletpause','Goblet Squat With Pause','squat',3,'kn','0;160,30;;178,180;182,180@f','18;160,30;;108,204;@f','Hold the kettlebell at your chest.|Lower and pause for 3 seconds at the bottom.|Stand up strongly.','Shorten the pause to 1 second.');
-x('shrimp','Shrimp Squat','squat',3,'Lsn','0;150,60;;185,265;182,180@g','22;110,70;;196,270;112,204@g','Stand on one leg with the other foot behind you.|Lower the back knee towards the mat.|Push through the front foot to stand.','Rest the back toes on the floor.');
+x('tempo','Slow Squats','squat',1,'n','bodyweight-squat','Feet hip-width, weight through the whole foot.|Take 3 seconds to sit back and down.|Stand up in 1 second and squeeze your glutes.','Sit back to a chair and stand again.');
+x('wallsit','Wall Sit','squat',1,'hn','wall-sit*1','Back flat on the wall, feet a step forward.|Slide down until your knees are close to 90 degrees.|Breathe steadily and keep your heels down.','Sit higher on the wall.');
+x('boxsquat','Sit-to-Stand Squats','squat',1,'c','box-squat','Stand in front of a sturdy chair with your arms forward.|Sit back slowly until you just touch the seat.|Press through your heels to stand.','Sit down fully between reps.');
+x('dbsquat','Dumbbell Squats','squat',1,'dn','db-squat','Hold the dumbbells by your sides.|Sit down between your hips with your chest up.|Push the floor away to stand.','Leave the dumbbells down.');
+x('sumo','Dumbbell Sumo Squat','squat',1,'dn','db-sumo-squat','Stand wide with toes turned out, holding one dumbbell with both hands.|Bend your knees over your toes and lower.|Squeeze your glutes to stand tall.','Go only halfway down.');
+x('calf','Calf Raises','squat',1,'','bodyweight-calf-raise','Stand tall with feet hip-width.|Rise onto the balls of your feet and pause.|Lower your heels for 3 seconds.','Hold a wall for balance.');
+x('goblet','Kettlebell Goblet Squat','squat',2,'kn','goblet-squat','Hold the kettlebell by its horns against your chest.|Lower for 3 seconds with elbows inside the knees.|Drive up without letting the bell drift forward.','Use one 3 kg dumbbell.');
+x('dbgoblet','Dumbbell Goblet Squat','squat',2,'dn','db-goblet-squat','Hold one dumbbell upright against your chest.|Lower for 3 seconds with your chest lifted.|Stand up strongly.','Go only halfway down.');
+x('squatpulse','Squat Pulses','squat',2,'n','squat-pulse','Sit into a squat with your arms forward.|Rise only a few centimetres, then sink again.|Stay low until the time is up.','Stand up after every 5 pulses.');
+x('squathold','Squat Hold','squat',2,'hn','squat-hold*1','Sit into a squat with your arms forward.|Keep your heels down and chest lifted.|Hold still and keep breathing.','Sit higher.');
+x('frontsquat','Dumbbell Front Squat','squat',2,'dn','dumbbell-front-squat','Rest the dumbbells on your shoulders, elbows forward.|Lower for 3 seconds with a tall chest.|Drive up through your whole foot.','Hold one dumbbell at your chest.');
+x('dbcalf','Dumbbell Calf Raises','squat',2,'d','dumbbell-calf-raise','Hold the dumbbells by your sides.|Rise as high as you can and pause for 2 seconds.|Lower slowly.','Leave the dumbbells down.');
+x('slcalf','Single-Leg Calf Raise','squat',2,'sc','single-leg-calf-raise','Hold a counter or chair and lift one foot.|Rise high on the standing foot and pause.|Lower for 3 seconds.','Use both feet.');
+x('gobletpause','Goblet Squat With Pause','squat',3,'kn','goblet-squat','Hold the kettlebell at your chest.|Lower and pause for 3 seconds at the bottom.|Stand up strongly.','Shorten the pause to 1 second.');
+x('frontpause','Front Squat With Pause','squat',3,'dn','dumbbell-front-squat','Rest the dumbbells on your shoulders.|Lower and pause for 3 seconds at the bottom.|Stand up without leaning forward.','Skip the pause.');
+x('pistol','Partial Pistol Squats','squat',3,'sn','pistol-squat','Stand on one leg with the other reaching forward.|Lower a third to halfway with control. The picture shows the full version.|Press through the whole foot to stand.','Tap down to a chair.');
+x('shrimp','Shrimp Squat','squat',3,'sn','shrimp-squat','Stand on one leg and hold the other foot behind you.|Lower the back knee towards the mat as far as you can control.|Push through the front foot to stand.','Rest the back toes on the floor.');
 
 /* ---------- Legs: lunges ---------- */
-x('ohlunge','Overhead Reverse Lunges','lunge',1,'Ln','0;10,5;;178,180;182,180@f','4;5,2;;94,182;190,262@f','Reach both arms overhead.|Step one foot back and lower the knee towards the mat.|Push off the front heel to stand, then swap legs.','Keep hands on your hips.');
-x('split','Split Squats','lunge',1,'sn','2;178,176;;160,175;200,215@f',LUNGE,'Take a long stance and stay there.|Lower straight down for 2 seconds.|Press up through the front heel.','Hold a wall or chair for balance.');
-x('latreach','Lateral Reach Lunge','lunge',1,'LsF',FSTAND,'25;140,150;200,190;118,190;222,222@b','Step wide to one side.|Sit your hip back and reach across to that foot.|Push off to return to the middle.','Take a smaller step.');
-x('curtsy','Alternating Curtsy Lunges','lunge',2,'LnF',FSTAND,'4;140,240;220,120;150,190;165,250@b','Step one foot diagonally behind the other.|Lower with hips facing forward.|Return and swap sides.','Make the back step shorter.');
-x('pulselunge','Alternating Pulse Lunges','lunge',2,'Ln','4;150,50;;110,186;190,248@f','4;150,50;;94,182;190,262@f','Step back into a lunge.|Do two small pulses at the bottom.|Stand and swap legs.','Pulse once instead of twice.');
-x('five','5 O\'Clock Lunges','lunge',2,'LsnF',FSTAND,'14;140,240;220,120;112,186;212,226@b','Picture standing on a clock face.|Step back and out towards 5 o\'clock.|Load the front hip, then push back to the middle.','Take a shorter step.');
-x('cossack','Cossack Squats','lunge',2,'LnF','0;95,95;265,265;140,140;220,220@b','14;100,90;250,260;108,196;248,248@b','Stand very wide.|Sit into one hip and keep the other leg straight.|Shift across to the other side.','Go only as low as is comfortable.');
-x('latlift','Lateral Lunge Lift','lunge',3,'LsF','0;140,240;220,120;178,180;250,182@b','20;140,150;200,190;118,190;225,225@b','Lunge out to the side.|Push off and drive that knee up as you stand.|Pause for balance before the next rep.','Tap the foot down instead of lifting the knee.');
-x('bulgarian','Bulgarian Split Squats','lunge',3,'scnB','4;178,176;;165,182;205,262@f','14;178,176;;98,196;196,285@f','Rest the back foot on a sofa or chair.|Lower for 3 seconds.|Drive up through the front foot.','Do ordinary split squats.');
-x('lungedrive','Dumbbell Lunge to Knee Drive','lunge',3,'sdn','0;178,178;;90,180;182,180@g','8;180,180;;190,262;94,182@g','Hold the dumbbells at your sides.|Step back into a lunge.|Stand up into a high knee on the same leg.','Leave the dumbbells down.');
+x('revlunge','Reverse Lunges','lunge',1,'n','bodyweight-reverse-lunge','Stand tall.|Step one foot back and lower the knee towards the mat.|Push off the front heel to stand, then swap legs.','Take a smaller step.');
+x('split','Split Squats','lunge',1,'sn','split-squat','Take a long stance and stay there.|Lower straight down for 2 seconds.|Press up through the front heel.','Hold a wall or chair for balance.');
+x('sidelunge','Side Lunges','lunge',1,'s','side-lunge','Stand tall with your hands at your chest.|Step wide and sit your hip back over that foot.|Push off to return to the middle.','Take a smaller step.');
+x('stepup','Step-Ups','lunge',1,'sc','step-ups','Put your whole foot on a low, sturdy step.|Press through that heel to stand up.|Lower slowly with the same leg.','Use a lower step.');
+x('fwdlunge','Forward Lunges','lunge',2,'n','lunge','Step forward and lower both knees to about 90 degrees.|Keep your chest lifted.|Push back to standing and swap legs.','Do reverse lunges.');
+x('walklunge','Walking Lunges','lunge',2,'n','walking-lunge','Hands on your hips.|Step forward into a lunge.|Bring the back foot through and lunge on the other leg. Turn round when you run out of space.','Lunge on the spot.');
+x('cossack','Cossack Squats','lunge',2,'n','cossack-squat','Stand very wide.|Sit into one hip and keep the other leg straight.|Shift across to the other side.','Go only as low as is comfortable.');
+x('splithold','Split Squat Hold','lunge',2,'shn','isometric-split-squat*1','Take a long stance with hands on your hips.|Lower halfway and stop.|Hold with your front heel pressed down.','Stay higher.');
+x('dbsplit','Dumbbell Split Squat','lunge',2,'sdn','dumbbell-split-squat','Take a long stance with dumbbells by your sides.|Lower straight down for 3 seconds.|Press up through the front heel.','Leave the dumbbells down.');
+x('stepbal','Step-Up to Balance','lunge',2,'sc','step-up-to-balance','Step onto a low, sturdy step.|Stand tall and lift the other knee.|Pause for balance, then step down slowly.','Tap the lifted foot on the step.');
+x('dbrevlunge','Dumbbell Reverse Lunge','lunge',3,'dn','reverse-lunge','Hold the dumbbells by your sides.|Step back and lower for 3 seconds.|Push up through the front heel and swap legs.','Leave the dumbbells down.');
+x('dblunge','Dumbbell Forward Lunge','lunge',3,'dn','db-lunge','Hold the dumbbells by your sides.|Step forward and lower with control.|Push back to standing and swap legs.','Leave the dumbbells down.');
+x('bulgarian','Bulgarian Split Squats','lunge',3,'sdcn','bulgarian-split-squat','Rest the back foot on a sofa or chair.|Lower for 3 seconds.|Drive up through the front foot.','Leave the dumbbells down.');
+x('dbstepbal','Dumbbell Step-Up to Balance','lunge',3,'sdc','db-step-up-to-balance','Hold the dumbbells and step onto a low, sturdy step.|Stand tall and lift the other knee.|Pause, then step down slowly.','Leave the dumbbells down.');
 
 /* ---------- Glutes and hamstrings: hinges ---------- */
-x('kbdl','Kettlebell Deadlift','hinge',1,'k','58;180,180;;135,198;@f','0;178,178;;179,180;@f','Stand with the kettlebell between your ankles.|Push your hips back with a long spine and grip the handle.|Stand up by squeezing your glutes, then lower slowly.','Raise the bell on a step or thick book.');
-x('hipthrustk','Kneeling Hip Thrust','hinge',1,'L','28;150,60;;128,270;@k','0;150,60;;180,270;@k','Kneel with knees hip-width apart.|Sit your hips back to your heels.|Drive forward and squeeze your glutes at the top.','Put a cushion under your knees.');
-x('goodmorning','Good Mornings','hinge',1,'','0;150,20;;179,180;@f','70;215,95;;160,186;@f','Hands across your chest, soft knees.|Push your hips straight back until you feel your hamstrings.|Squeeze your glutes to stand.','Make the movement smaller.');
-x('slrdl','Single-Leg RDL','hinge',2,'Ls','0;178,178;;179,180;200,240@f','78;180,180;;176,182;262,262@f','Stand on one leg with a soft knee.|Tip forward as the other leg reaches back.|Keep hips square and pull yourself upright.','Keep the back toes on the floor.');
-x('kbsumo','Kettlebell Sumo Deadlift','hinge',2,'kF','6;176,180;184,180;125,190;235,170@b','0;174,178;186,182;155,170;205,190@b','Take a wide stance with toes slightly out.|Grip the bell with a flat back.|Push the floor away and stand tall.','Raise the bell on a step or thick book.');
-x('stagrdl','Staggered Dumbbell RDL','hinge',2,'sd','0;176,176;;176,180;195,215@f','66;180,180;;160,186;185,230@f','Set one foot half a step behind the other.|Slide the dumbbells down your front thigh.|Lower for 3 seconds, then stand.','Bring the feet closer together.');
-x('slrdld','Dumbbell Single-Leg RDL','hinge',3,'sd','0;178,178;;179,180;200,240@f','80;180,180;;176,182;264,264@f','Hold the dumbbells and stand on one leg.|Lower for 3 seconds with hips square.|Pause, then stand without wobbling.','Leave the dumbbells down.');
+x('kbdl','Kettlebell Deadlift','hinge',1,'k','kettlebell-deadlift','Stand with the kettlebell between your ankles.|Push your hips back with a long spine and lower the bell to the floor.|Stand up by squeezing your glutes.','Raise the bell on a step or thick book.');
+x('goodmorning','Good Mornings','hinge',1,'','bodyweight-good-morning','Hands behind your head, soft knees.|Push your hips straight back until you feel your hamstrings.|Squeeze your glutes to stand.','Make the movement smaller.');
+x('dbdl','Dumbbell Deadlift','hinge',1,'d','dumbbell-deadlift','Hold the dumbbells in front of your thighs.|Push your hips back and lower them past your knees.|Stand up and squeeze your glutes.','Lower only to your knees.');
+x('dbrdl','Dumbbell Romanian Deadlift','hinge',1,'d','dumbbell-romanian-deadlift','Stand tall with soft knees.|Slide the dumbbells down your legs for 3 seconds as your hips go back.|Stop when your hamstrings feel tight, then stand.','Make the movement smaller.');
+x('kbsumo','Kettlebell Sumo Deadlift','hinge',2,'k','kettlebell-sumo-deadlift','Take a wide stance with toes slightly out.|Lower the bell to the floor with a flat back.|Push the floor away and stand tall.','Raise the bell on a step or thick book.');
+x('kickstand','Kickstand Deadlift','hinge',2,'sd','db-kickstand-deadlift','Set one foot behind you on its toes and hold a dumbbell.|Push your hips back and lower it down your front leg.|Stand up through the front heel.','Bring the feet closer together.');
+x('slrdlhold','Single-Leg Balance Hold','hinge',2,'sh','single-leg-rdl-hold*1','Stand on one leg with a soft knee.|Tip forward as the other leg reaches back.|Hold with your hips level.','Keep the back toes on the floor.');
+x('slrdld','Dumbbell Single-Leg RDL','hinge',3,'sd','single-leg-romanian-deadlift','Hold the dumbbells and stand on one leg.|Tip forward for 3 seconds as the other leg reaches back.|Pull yourself upright without wobbling.','Keep the back toes on the floor.');
+x('warrior3','Warrior Three','hinge',3,'sh','warrior-three*1','Stand on one leg and tip forward.|Reach your arms and back leg away from each other.|Hold one long line.','Rest your hands on a chair.');
 
 /* ---------- Glutes: bridges ---------- */
-x('bridge','Glute Bridges','bridge',1,'L',LIEBENT,BRIDGE,'Lie with your heels close to your hips.|Press through your heels and lift your hips.|Squeeze for 1 second and lower slowly.','Lift only as high as is comfortable.');
-x('frog','Frog Pumps','bridge',1,'L','270;90,90;;50,150;@f','236;90,90;;72,180;@f','Lie with the soles of your feet together, knees wide.|Press the outer edges of your feet down.|Pump your hips up with a hard squeeze.','Keep your feet flat and hip-width.');
-x('march','Glute Bridge Marches','bridge',1,'L',BRIDGE,'232;90,90;;0,90;80,186@g','Hold a bridge with level hips.|Lift one knee over your hip.|Lower it with control and swap.','Lower your hips between reps.');
-x('kbbridge','Kettlebell Glute Bridge','bridge',2,'k','270;85,85;;40,140;@f','232;78,86;;80,186;@f','Rest the kettlebell on your hip bones with a towel under it.|Lift your hips and hold for 2 seconds.|Lower for 3 seconds.','Use a dumbbell.');
-x('walkout','Glute Bridge Walkout','bridge',2,'L',BRIDGE,'252;90,90;;98,112;@s','Lift into a bridge.|Take small steps out until your legs are nearly straight.|Walk back in with hips high.','Take only two steps out.');
-x('slbridge','Single Leg Glute Bridges','bridge',2,'Ls','270;90,90;;50,50;40,140@g','232;90,90;;55,55;80,186@g','Extend one leg with knees level.|Press through the other heel to lift.|Keep your hips level and lower slowly.','Rest the free foot on the floor.');
-x('sofathrust','Sofa Hip Thrust','bridge',3,'cB','262;90,90;;30,80;@s','240;90,90;;75,120;@s','Lie down with your heels on the sofa edge.|Dig your heels in and lift your hips.|Hold for 2 seconds at the top.','Do ordinary glute bridges.');
-x('hamplank','Long Lever Hamstring Plank','bridge',3,'Lh','256;180,270;;104,104;@s','256;180,270;;104,104;@s','Lie on your back propped on your elbows.|Walk your heels out until your legs are nearly straight.|Lift your hips and hold.','Bend your knees more.');
-x('slsofa','Raised Single-Leg Bridge','bridge',3,'scB','266;90,90;;20,20;30,80@s','240;90,90;;40,40;75,120@s','Put one heel on the sofa edge and lift the other leg.|Press down to raise your hips.|Lower for 3 seconds.','Use both feet.');
+x('bridge','Glute Bridges','bridge',1,'','glute-bridge','Lie with your heels close to your hips.|Press through your heels and lift your hips.|Squeeze for 1 second and lower slowly.','Lift only as high as is comfortable.');
+x('bridgehold','Glute Bridge Hold','bridge',1,'h','glute-bridge-hold*1','Lift your hips until your body is straight from shoulders to knees.|Squeeze your glutes.|Hold without arching your back.','Lower your hips a little.');
+x('tablepulse','Tabletop Hip Lifts','bridge',1,'w','reverse-tabletop-hip-pulses','Sit with your hands behind you and feet flat.|Lift your hips until your body is level.|Lower without sitting down.','Do glute bridges.');
+x('bridgepause','Glute Bridge With Pause','bridge',2,'','glute-bridge','Press through your heels and lift your hips.|Hold for 3 seconds at the top.|Lower for 3 seconds.','Shorten the pause.');
+x('slbridge','Single Leg Glute Bridges','bridge',2,'s','single-leg-glute-bridge','Extend one leg with your thighs level.|Press through the other heel to lift.|Keep your hips level and lower slowly.','Rest the free foot on the floor.');
+x('slbridgehold','Single-Leg Bridge Hold','bridge',2,'sh','single-leg-glute-bridge-hold*1','Lift into a bridge and extend one leg.|Keep both hips at the same height.|Hold and keep breathing.','Keep both feet down.');
+x('dbthrust','Dumbbell Hip Thrust','bridge',2,'dc','dumbbell-hip-thrust','Rest your upper back on a firm sofa edge, dumbbell on your hips.|Press through your heels until your hips are level.|Squeeze, then lower for 3 seconds.','Leave the dumbbell down.');
+x('kbthrust','Kettlebell Hip Thrust','bridge',2,'kc','kettlebell-hip-thrust','Rest your upper back on a firm sofa edge, kettlebell on your hips with a towel under it.|Press through your heels until your hips are level.|Squeeze, then lower for 3 seconds.','Use a dumbbell.');
+x('slthrust','Single-Leg Hip Thrust','bridge',3,'sc','single-leg-hip-thrust','Rest your upper back on a firm sofa edge and lift one foot.|Press through the other heel until your hips are level.|Lower for 3 seconds.','Use both feet.');
+x('slbridgepause','Single-Leg Bridge With Pause','bridge',3,'s','single-leg-glute-bridge','Extend one leg with your thighs level.|Lift and hold for 3 seconds at the top.|Lower for 3 seconds.','Skip the pause.');
 
 /* ---------- Hips and inner thighs ---------- */
-x('abduct','Side Lying Abduction','sidehip',1,'Ls','270;300,240;90,90;90,90;90,90@b','270;300,240;90,90;58,58;90,90@b','Lie on your side in one long line.|Lift the top leg with toes facing forward.|Lower slowly without resting it.','Bend the bottom knee.');
-x('adduct','Adductor Lifts','sidehip',1,'Ls','270;300,240;90,90;60,150;90,90@b','270;300,240;90,90;60,150;74,74@b','Lie on your side with the top foot in front.|Lift the straight bottom leg.|Pause, then lower with control.','Make the lift smaller.');
-x('rainbow','Rainbow Leg Lifts','sidehip',1,'Lsw','76;180,180;;250,250;180,270@h','76;180,180;;282,282;180,270@h','Start on hands and knees with one leg long.|Sweep the foot up and over in an arc.|Tap down on each side and keep your hips still.','Rest on your forearms.');
-x('hydrant','Fire Hydrants','sidehip',1,'sw',QUAD,'76;180,180;;150,250;180,270@h','Start on hands and knees.|Lift one bent knee out to the side.|Keep your weight even and lower slowly.','Rest on your forearms.');
-x('donkey','Bear Donkey Kicks','sidehip',2,'Lw',BEAR,'84;180,180;;275,350;140,250@h','Hover your knees just off the mat.|Kick one bent leg up and back.|Return to the hover and swap.','Keep your knees on the mat.');
-x('clam','Side Plank Clamshells','sidehip',2,'Ls','288;180,90;60,60;105,266;105,266@h','288;180,90;60,60;66,205;105,266@h','Rest on your elbow and bottom knee with hips lifted.|Open the top knee like a shell.|Close it slowly without dropping your hips.','Keep your hips on the mat.');
-x('kbstep','Lateral Leg Raise Squat','sidehip',2,'Fn','0;140,240;220,120;118,180;242,180@b','0;140,240;220,120;135,135;184,180@b','Sit into a squat.|As you stand, lift one leg out to the side.|Lower it into the next squat and swap.','Tap the toe down instead of lifting.');
-x('star','Star Plank','sidehip',3,'Lshw','291;180,180;0,0;80,80;111,111@h','291;180,180;0,0;72,72;111,111@h','Set a side plank on your hand or elbow.|Lift the top arm and leg.|Hold a straight line and keep breathing.','Rest your bottom knee on the mat.');
-x('copen','Short Lever Copenhagen','sidehip',3,'LshcB','285;180,90;60,60;100,100;120,170@h','285;180,90;60,60;100,100;120,170@h','Lie side-on with your top knee on a chair seat.|Lift your hips and press the knee down.|Hold with the bottom leg off the floor.','Keep the bottom foot on the floor.');
+x('abduct','Side Lying Abduction','sidehip',1,'s','side-lying-hip-abduction','Lie on your side in one long line.|Lift the top leg with toes facing forward.|Lower slowly without resting it.','Bend the bottom knee.');
+x('adduct','Adductor Lifts','sidehip',1,'s','side-lying-hip-adduction','Lie on your side with the top foot in front.|Lift the straight bottom leg.|Pause, then lower with control.','Make the lift smaller.');
+x('hydrant','Fire Hydrants','sidehip',1,'sw','fire-hydrant','Start on hands and knees.|Lift one bent knee out to the side.|Keep your weight even and lower slowly.','Rest on your forearms.');
+x('kickbackg','Donkey Kicks','sidehip',1,'sw','glute-kickback','Start on hands and knees.|Press one foot up to the ceiling with the knee bent.|Squeeze your glute and lower slowly.','Rest on your forearms.');
+x('clam','Clamshells','sidehip',1,'s','clamshells','Lie on your side with knees bent and feet together.|Open the top knee like a shell.|Close it slowly without rolling back.','Make the movement smaller.');
+x('standabd','Standing Leg Lifts','sidehip',1,'s','standing-hip-abduction','Stand tall with hands on your hips.|Lift one straight leg out to the side.|Lower it slowly without leaning.','Hold a wall.');
+x('abducthold','Side Lying Leg Hold','sidehip',2,'sh','side-lying-hip-abduction-hold*1','Lie on your side in one long line.|Lift the top leg to hip height.|Hold with your toes facing forward.','Bend the bottom knee.');
+x('kickhold','Donkey Kick Hold','sidehip',2,'shw','glute-kickback-hold*1','Start on hands and knees.|Press one foot up to the ceiling.|Hold and squeeze your glute.','Rest on your forearms.');
+x('sidekick','Kneeling Side Kicks','sidehip',2,'sw','pilates-kneeling-side-kick','Kneel and lean onto one hand with the other leg long.|Lift the leg to hip height.|Lower it with control and keep your chest open.','Do it lying on your side.');
+x('plankabd','Side Plank Leg Lift','sidehip',3,'s','side-plank-leg-lift','Set a side plank on your elbow.|Lift the top leg without dropping your hips.|Lower slowly.','Bend the bottom knee and rest it on the mat.');
+x('copen','Short Lever Copenhagen','sidehip',3,'sc','bent-knee-copenhagen-raises','Lie side-on with your top knee on a chair seat.|Press the knee down and lift your hips.|Lower slowly.','Keep the bottom foot on the floor.');
 
 /* ---------- Chest: push-up ladder, levels 1 to 5 ---------- */
-x('counter','Counter Push-Ups','push',1,'C','36;135,135;;216,216;@f','42;245,100;;222,222;@f','Hands on a kitchen counter, body in one line.|Lower your chest to the edge for 3 seconds.|Push away and keep your ribs down.','Use a wall.');
-x('counterpause','Counter Push-Ups With Pause','push',1,'C','36;135,135;;216,216;@f','42;245,100;;222,222;@f','Set up at the counter with straight arms.|Lower and hold for 2 seconds near the edge.|Push away strongly.','Skip the pause.');
-x('kneepush','Knee Push-Ups','push',2,'Lw',KPLANK,'80;282,152;;260,310;@h','Hands a little wider than shoulders, knees down.|Lower in one line from knees to head.|Push the floor away.','Go back to the counter.');
-x('kneehr','Knee Hand Release Push-Ups','push',2,'Lw',KPLANK,'86;285,95;;266,310;@k','Lower all the way to the mat from your knees.|Lift your hands for a moment.|Put them back and push up in one piece.','Go back to the counter.');
-x('sofapush','Sofa Push-Ups','push',3,'cC','58;155,155;;238,238;@f','68;262,125;;248,248;@f','Hands on a firm sofa seat or low step.|Lower for 3 seconds with elbows at 45 degrees.|Push up without letting your hips sag.','Do knee push-ups.');
-x('sofapause','Sofa Push-Ups With Pause','push',3,'cC','58;155,155;;238,238;@f','68;262,125;;248,248;@f','Hands on a firm sofa seat or low step.|Hold for 2 seconds at the bottom.|Push up in one straight line.','Do knee push-ups.');
-x('negpush','Slow-Lowering Push-Ups','push',4,'w',PLANK,'85;280,150;;265,265;@h','Start in a full plank on your toes.|Lower for 5 seconds to the mat.|Drop your knees and push back up.','Lower from your knees.');
-x('walkpush','Walkout to Push-Up','push',4,'Lw','112;150,160;;205,195;@f','69;180,180;;249,249;@f','From standing, walk your hands out to a plank.|Do one push-up, on knees if you need to.|Walk your hands back and stand.','Skip the push-up.');
-x('fullpush','Full Push-Ups','push',5,'w',PLANK,'85;280,150;;265,265;@h','Set a strong plank on your toes.|Lower until your elbows reach about 90 degrees.|Push up and keep your body in one line.','Switch to knees when your form slips.');
-x('hrpush','Hand Release Push-Ups','push',5,'Lw',PLANK,'88;285,95;;268,268;@f','Lower your whole body to the mat.|Lift your hands briefly.|Push up without sagging.','Do them from your knees.');
-x('tappush','Push-Up Shoulder Taps','push',5,'Lw','85;280,150;;265,265;@h','69;130,300;180,180;249,249;@g','Do one push-up.|At the top, tap each shoulder.|Keep your hips from rocking.','Do the push-up from your knees.');
+x('wallpush','Wall Push-Ups','push',1,'','wall-push-ups','Hands on a wall at chest height, body in one line.|Lower your chest to the wall for 3 seconds.|Push away and keep your ribs down.','Stand closer to the wall.');
+x('wallpause','Wall Push-Ups With Pause','push',1,'','wall-push-ups','Hands on a wall at chest height, feet a step back.|Lower and hold for 2 seconds near the wall.|Push away strongly.','Skip the pause.');
+x('kneepush','Knee Push-Ups','push',2,'w','knee-push-ups','Hands a little wider than shoulders, knees down.|Lower in one line from knees to head.|Push the floor away.','Go back to the wall.');
+x('kneepause','Knee Push-Ups With Pause','push',2,'w','knee-push-ups','Set up on your knees with a straight body.|Lower and hold for 2 seconds near the mat.|Push up in one piece.','Skip the pause.');
+x('sofapush','Raised Push-Ups','push',3,'c','incline-push-ups','Hands on a counter, sturdy chair or firm sofa.|Lower for 3 seconds with elbows at 45 degrees.|Push up without letting your hips sag. The lower your hands, the harder it is.','Use a higher surface.');
+x('sofapause','Raised Push-Ups With Pause','push',3,'c','incline-push-ups','Hands on a counter, sturdy chair or firm sofa.|Hold for 2 seconds at the bottom.|Push up in one straight line.','Use a higher surface.');
+x('negpush','Slow-Lowering Push-Ups','push',4,'w','push-up','Start in a full plank on your toes.|Lower for 5 seconds to the mat.|Drop your knees and push back up.','Lower from your knees.');
+x('walkpush','Walkout to Push-Up','push',4,'w','walkout-push-up*3','Fold forward and put your hands on the floor.|Walk your hands out to a plank and do one push-up, on knees if you need to.|Walk your hands back and stand.','Skip the push-up.');
+x('fullpush','Full Push-Ups','push',5,'w','push-up','Set a strong plank on your toes.|Lower until your elbows reach about 90 degrees.|Push up and keep your body in one line.','Switch to knees when your form slips.');
+x('widepush','Wide Push-Ups','push',5,'w','wide-grip-push-ups','Set a plank with your hands wider than your shoulders.|Lower with control.|Push up and keep your hips level.','Do them from your knees.');
+x('closepush','Close-Grip Push-Ups','push',5,'w','close-grip-push-ups','Set a plank with your hands under your chest.|Lower with your elbows close to your ribs.|Push up strongly.','Do them from your knees.');
 
-/* ---------- Chest: floor work ---------- */
-x('floorpress','Dumbbell Floor Press','chest',1,'d','270;90,0;;40,140;@f','270;0,0;;40,140;@f','Lie with knees bent and elbows on the floor.|Press the dumbbells up over your chest.|Lower for 4 seconds.','Press one arm at a time.');
-x('fly','Dumbbell Floor Fly','chest',1,'d','270;80,60;;40,140;@f','270;0,0;;40,140;@f','Hold the dumbbells over your chest, elbows soft.|Open your arms wide for 4 seconds.|Bring them together as if hugging a tree.','Open only halfway.');
-x('squeeze','Squeeze Press','chest',2,'d','270;80,350;;40,140;@f','270;0,0;;40,140;@f','Press the two dumbbells hard together.|Keep squeezing as you press up.|Lower for 4 seconds without losing the squeeze.','Rest your elbows on the floor each rep.');
-x('scappush','Scapular Pushups','chest',2,'Lw',PLANK,'72;180,180;;250,250;@h','Hold a high plank with straight arms.|Let your chest sink between your shoulder blades.|Push the floor away to spread them.','Do it on your knees.');
-x('bridgepress','Bridge Floor Press','chest',2,'d','232;90,0;;80,186;@f','232;0,0;;80,186;@f','Hold a glute bridge.|Press the dumbbells up and lower slowly.|Keep your hips high the whole time.','Keep your hips on the floor.');
-x('oneandhalf','One-and-a-Half Press','chest',3,'d','270;90,0;;40,140;@f','270;0,0;;40,140;@f','Press all the way up.|Lower fully, press halfway, then lower again.|That counts as one rep.','Do ordinary floor presses.');
+/* ---------- Chest: dumbbells ---------- */
+x('floorpress','Dumbbell Floor Press','chest',1,'d','dumbbell-floor-press','Lie with knees bent and the dumbbells over your chest.|Lower for 4 seconds until your elbows touch the floor.|Press back up.','Press one arm at a time.');
+x('svend','Dumbbell Squeeze Press','chest',1,'d','db-svend-press','Stand and press the dumbbells hard together at your chest.|Keep squeezing as you push them forward.|Bring them back slowly.','Use one dumbbell.');
+x('fly','Dumbbell Fly','chest',2,'d','db-fly','Lie on your back. The floor is fine; the picture shows a bench.|Open your arms wide for 4 seconds with soft elbows.|Bring them together as if hugging a tree.','Open only halfway.');
+x('floorpause','Floor Press With Pause','chest',2,'d','dumbbell-floor-press','Lower the dumbbells for 3 seconds.|Rest your elbows on the floor for 2 seconds.|Press up strongly.','Skip the pause.');
+x('svendpause','Squeeze Press Hold','chest',2,'d','db-svend-press','Press the dumbbells hard together at your chest.|Push them forward and hold for 3 seconds.|Bring them back without losing the squeeze.','Shorten the hold.');
+x('oneandhalf','One-and-a-Half Press','chest',3,'d','dumbbell-floor-press','Lower fully to the floor.|Press halfway up, then lower again.|Press all the way up. That counts as one rep.','Do ordinary floor presses.');
+x('slowfly','Slow Fly With Pause','chest',3,'d','db-fly','Lie on your back. The floor is fine; the picture shows a bench.|Open your arms for 5 seconds and pause.|Squeeze your chest to close them.','Do the ordinary fly.');
 
 /* ---------- Shoulders ---------- */
-x('press','Dumbbell Shoulder Press','shoulder',1,'dF','0;115,10;245,350;172,178;188,182@b','0;12,4;348,356;172,178;188,182@b','Stand tall with dumbbells at your shoulders.|Press up without arching your back.|Lower for 3 seconds.','Sit on a chair.');
-x('lateral','Lateral Raise','shoulder',1,'dF',FSTAND,'0;95,95;265,265;172,178;188,182@b','Stand with soft elbows.|Raise your arms to shoulder height.|Lower for 3 seconds.','Bend your elbows more.');
-x('arnold','Rotating Shoulder Press','shoulder',2,'dF','0;160,20;200,340;172,178;188,182@b','0;12,4;348,356;172,178;188,182@b','Start with palms facing you at chin height.|Turn your palms forward as you press up.|Reverse it slowly.','Do an ordinary shoulder press.');
-x('frontlat','Front and Side Raise','shoulder',2,'d',STAND,'0;90,90;;178,180;182,180@f','Raise both arms in front to shoulder height and lower.|Next rep, raise them out to the sides.|Keep alternating.','Use one arm at a time.');
-x('dogtap','Down-Dog Toe Taps','shoulder',2,'Lw',PLANK,'130;130,130;190,190;214,214;@h','Start in a high plank.|Push your hips up and back.|Reach one hand to the opposite foot and swap.','Bend your knees.');
-x('pike','Pike Push-Ups','shoulder',3,'Lw',DOG,'140;60,190;;222,214;@f','Lift your hips into an upside-down V.|Bend your elbows and lower your head towards the mat.|Push the floor away.','Keep the range small.');
-x('shtap','Plank Shoulder Taps','shoulder',3,'Lw',PLANK,'69;130,300;180,180;249,249;@g','Hold a high plank with feet wide.|Tap one hand to the opposite shoulder.|Swap without rocking your hips.','Do it on your knees.');
-x('halo','Kneeling Dumbbell Halo Press','shoulder',3,'d','0;160,30;;180,270;@k','0;8,2;;180,270;@k','Kneel tall holding both dumbbells at your chest.|Circle them around your head.|Press overhead, lower, and change direction.','Skip the press.');
+x('press','Dumbbell Shoulder Press','shoulder',1,'d','dumbbell-shoulder-press','Stand tall with dumbbells at your shoulders.|Press up without arching your back.|Lower for 3 seconds.','Sit on a chair.');
+x('lateral','Lateral Raise','shoulder',1,'d','lateral-raise','Stand with soft elbows.|Raise your arms to shoulder height.|Lower for 3 seconds.','Bend your elbows more.');
+x('front','Front Raise','shoulder',1,'d','dumbbell-front-raise','Hold the dumbbells in front of your thighs.|Raise your arms to shoulder height.|Lower for 3 seconds without leaning back.','Use one arm at a time.');
+x('onepress','Single-Arm Shoulder Press','shoulder',1,'sd','one-arm-dumbbell-shoulder-press','Hold one dumbbell at your shoulder.|Press it up with your ribs down.|Lower for 3 seconds without leaning.','Hold a chair with the free hand.');
+x('arnold','Rotating Shoulder Press','shoulder',2,'dc','arnold-press','Sit tall and start with palms facing you.|Turn your palms forward as you press up.|Reverse it slowly.','Do an ordinary shoulder press.');
+x('seatlat','Seated Lateral Raise','shoulder',2,'dc','seated-dumbbell-lateral-raise','Sit tall on a sturdy chair.|Raise your arms to shoulder height without swinging.|Lower for 4 seconds.','Bend your elbows more.');
+x('pushpress','Push Press','shoulder',2,'d','dumbbell-push-press','Hold the dumbbells at your shoulders.|Dip your knees a little, then drive the weights up.|Lower for 4 seconds.','Do an ordinary shoulder press.');
+x('dogplank','Down Dog to Plank','shoulder',2,'w','downward-dog-to-plank','Push your hips up and back into an upside-down V.|Shift forward until your shoulders are over your hands.|Push back again.','Bend your knees.');
+x('cleanpress','Clean and Press','shoulder',3,'d','dumbbell-clean-and-press','Start with the dumbbells by your sides.|Pull them to your shoulders in one smooth move.|Press overhead, then reverse slowly.','Do it in two separate steps.');
+x('pike','Pike Push-Ups','shoulder',3,'w','pike-push-ups','Lift your hips into an upside-down V.|Bend your elbows and lower your head towards the mat.|Push the floor away.','Keep the range small.');
+x('latpause','Lateral Raise With Pause','shoulder',3,'d','lateral-raise','Raise your arms to shoulder height.|Hold for 2 seconds.|Lower for 4 seconds.','Skip the pause.');
 
 /* ---------- Triceps ---------- */
-x('kickback','Tricep Kickbacks','tri',1,'d','62;255,180;;160,190;@f','62;255,255;;160,190;@f','Hinge forward with elbows high by your ribs.|Straighten your arms behind you.|Squeeze for 1 second and return slowly.','Do one arm at a time.');
-x('ohtri','Overhead Tricep Extension','tri',1,'d','0;8,200;;178,180;182,180@f','0;8,4;;178,180;182,180@f','Hold both dumbbells overhead.|Bend your elbows to lower them behind your head.|Straighten without flaring your elbows.','Use one dumbbell.');
-x('skull','Floor Tricep Extension','tri',2,'d','270;0,280;;40,140;@f','270;0,0;;40,140;@f','Lie down with arms straight over your shoulders.|Bend only your elbows and lower towards your temples.|Straighten slowly.','Use one dumbbell with both hands.');
-x('closepress','Close-Grip Floor Press','tri',2,'d','270;95,350;;40,140;@f','270;0,0;;40,140;@f','Lie down with elbows tucked to your ribs.|Press up with palms facing each other.|Lower for 4 seconds.','Pause with elbows on the floor.');
-x('diamond','Diamond Push-Ups From Knees','tri',3,'Lw',KPLANK,'80;282,152;;260,310;@h','From your knees, bring your hands close together.|Lower with elbows brushing your ribs.|Push up strongly.','Do it at the counter.');
-x('commando','Commando Plank','tri',3,'Lw',EPLANK,PLANK,'Start in an elbow plank.|Press up one hand at a time.|Lower back down and lead with the other arm next.','Do it on your knees.');
-x('kicksq','Kickback Pulses','tri',3,'d','62;255,235;;160,190;@f','62;262,262;;160,190;@f','Hinge forward and straighten your arms behind you.|Pulse the dumbbells up in small movements.|Keep your neck long.','Take a break every 10 pulses.');
+x('kickback','Tricep Kickbacks','tri',1,'d','tricep-kickback','Hinge forward with elbows high by your ribs.|Straighten your arms behind you.|Squeeze for 1 second and return slowly.','Do one arm at a time.');
+x('ohtri','Overhead Tricep Extension','tri',1,'d','overhead-tricep-extension','Hold one dumbbell overhead with both hands.|Bend your elbows to lower it behind your head.|Straighten without flaring your elbows.','Sit on a chair.');
+x('crabdip','Crab Dips','tri',1,'w','crab-dips','Sit with hands behind you and lift your hips.|Bend your elbows to lower a little.|Straighten your arms.','Rest your hips between reps.');
+x('onetri','Single-Arm Tricep Extension','tri',2,'sd','single-arm-dumbbell-overhead-tricep-extension','Hold one dumbbell behind your head, elbow up.|Straighten your arm to the ceiling.|Lower for 3 seconds.','Support the elbow with your other hand.');
+x('seattri','Seated Tricep Extension','tri',2,'dc','seated-dumbbell-tricep-extension','Sit tall and hold one dumbbell overhead.|Lower it behind your head for 3 seconds.|Straighten your arms.','Make the movement smaller.');
+x('skull','Lying Tricep Extension','tri',2,'d','db-skull-crusher','Lie on your back. The floor is fine; the picture shows a bench.|Bend only your elbows and lower towards your temples.|Straighten slowly.','Use one dumbbell with both hands.');
+x('chairdip','Chair Dips','tri',3,'wc','bench-dips','Hands on the edge of a sturdy chair against a wall.|Bend your elbows straight back and lower a little.|Push up. Stop if your shoulders pinch.','Bend your knees.');
+x('longdip','Straight-Leg Dips','tri',3,'w','reverse-plank-dips','Sit with hands behind you, legs long, hips lifted.|Bend your elbows to lower.|Straighten your arms.','Bend your knees.');
+x('kickpause','Tricep Kickback With Pause','tri',3,'d','tricep-kickback','Hinge forward and straighten your arms behind you.|Hold for 3 seconds.|Bend slowly and keep your neck long.','Shorten the hold.');
 
 /* ---------- Biceps ---------- */
-x('curl','Bicep Curls','bi',1,'d',STAND,'0;176,20;;178,180;182,180@f','Stand tall with elbows by your sides.|Curl up with palms facing up.|Lower for 3 seconds.','Swap arms each rep.');
-x('hammer','Hammer Curls','bi',1,'d',STAND,'0;174,30;;178,180;182,180@f','Hold the dumbbells with palms facing in.|Curl up without swinging.|Lower for 3 seconds.','Swap arms each rep.');
-x('curlpress','Curl to Press','bi',2,'d',STAND,'0;10,4;;178,180;182,180@f','Curl the dumbbells to your shoulders.|Press them overhead.|Reverse the path slowly.','Leave out the press.');
-x('halfcurl','Half-and-Half Curls','bi',2,'d','0;178,92;;178,180;182,180@f','0;176,20;;178,180;182,180@f','Do 5 curls from the bottom to halfway.|Do 5 from halfway to the top.|Finish with full curls until time is up.','Do full curls only.');
-x('zottman','Rotating Curls','bi',3,'d',STAND,'0;176,20;;178,180;182,180@f','Curl up with palms facing up.|Turn your palms down at the top.|Lower for 4 seconds.','Do ordinary curls.');
-x('squatcurl','Squat-Hold Curls','bi',3,'dn','28;160,150;;112,200;@f','28;160,30;;112,200;@f','Hold a half squat.|Curl without moving your body.|Keep your chest lifted.','Stand up for the curls.');
+x('curl','Bicep Curls','bi',1,'d','bicep-curl','Stand tall with elbows by your sides.|Curl up with palms facing up.|Lower for 3 seconds.','Swap arms each rep.');
+x('hammer','Hammer Curls','bi',1,'d','hammer-curl','Hold the dumbbells with palms facing in.|Curl up without swinging.|Lower for 3 seconds.','Swap arms each rep.');
+x('onehammer','Single-Arm Hammer Curl','bi',1,'sd','single-arm-hammer-curl','Hold one dumbbell with your palm facing in.|Curl up without leaning.|Lower for 3 seconds.','Make the movement smaller.');
+x('curlpress','Curl to Press','bi',2,'d','curl-to-press*3','Curl the dumbbells to your shoulders.|Press them overhead.|Reverse the path slowly.','Leave out the press.');
+x('crosscurl','Cross-Body Hammer Curl','bi',2,'d','cross-body-hammer-curl','Hold the dumbbells with palms facing in.|Curl one across to the opposite shoulder.|Lower slowly and swap arms.','Do ordinary hammer curls.');
+x('revcurl','Reverse Curls','bi',2,'d','db-reverse-curl','Hold the dumbbells with palms facing back.|Curl up with your knuckles leading.|Lower for 3 seconds.','Swap arms each rep.');
+x('conc','Concentration Curl','bi',2,'sdc','concentration-curl','Sit with your elbow against your inner thigh.|Curl up without moving your upper arm.|Lower for 3 seconds.','Make the movement smaller.');
+x('curlpause','Bicep Curls With Pause','bi',3,'d','bicep-curl','Curl halfway up and hold for 2 seconds.|Finish the curl.|Lower for 4 seconds.','Skip the pause.');
+x('hampause','Slow Hammer Curls','bi',3,'d','hammer-curl','Curl up for 3 seconds with palms facing in.|Pause at the top.|Lower for 5 seconds.','Do ordinary hammer curls.');
 
 /* ---------- Back: pulls ---------- */
-x('dbrow','Bent-Over Dumbbell Row','pull',1,'d','65;180,180;;155,190;@f','65;262,180;;155,190;@f','Hinge forward with a long back.|Pull your elbows to your hips and squeeze for 2 seconds.|Lower for 3 seconds.','Rest one hand on a chair.');
-x('bentraise','Bent-Over Arm Raise','pull',1,'Ld','65;180,180;;155,190;@f','65;65,65;;155,190;@f','Hinge forward with soft knees.|Raise your arms in line with your ears.|Lower slowly. Add dumbbells only if your back stays flat.','Leave the dumbbells down.');
-x('snow','Snow Angels','pull',1,'L','68;248,248;;155,190;@f','68;68,68;;155,190;@f','Hinge forward with arms by your hips.|Sweep them wide and round to overhead.|Return the same way and squeeze your shoulder blades.','Do it lying face down.');
-x('armrow','Single-Arm Dumbbell Row','pull',2,'sd','62;180,180;150,150;150,190;170,205@f','62;262,180;150,150;150,190;170,205@f','Hold both dumbbells in one hand and rest the other on your thigh or a chair.|Pull them towards your hip.|Lower for 3 seconds without twisting.','Use one dumbbell.');
-x('revfly','Reverse Fly','pull',2,'d','66;180,180;;155,190;@f','66;285,290;;155,190;@f','Hinge forward with soft elbows.|Open your arms wide to shoulder height.|Squeeze your shoulder blades and lower slowly.','Leave the dumbbells down.');
-x('kneerow','Knee Plank Rows','pull',2,'Ldw',KPLANK,'56;262,180;180,180;236,300;@g','Hold a plank from your knees with hands on the dumbbells.|Row one elbow to your hip.|Lower it quietly and swap.','Do it on hands and knees.');
-x('plankrow','High Plank Rows','pull',3,'Ldw',PLANK,'69;262,180;180,180;249,249;@g','Hold a high plank with wide feet.|Row one elbow up without twisting.|Lower and swap.','Drop your knees.');
-x('armrowpause','Single-Arm Row With Pause','pull',3,'sd','62;180,180;150,150;150,190;170,205@f','62;262,180;150,150;150,190;170,205@f','Hold both dumbbells in one hand and rest the other on your thigh or a chair.|Row them and hold for 2 seconds at the top.|Lower for 3 seconds.','Skip the pause.');
-x('rowkick','Row to Kickback','pull',3,'d','64;180,180;;155,190;@f','64;258,250;;155,190;@f','Hinge forward and row the dumbbells to your hips.|Straighten your arms behind you.|Bend, lower slowly and repeat.','Do only the row.');
+x('dbrow','Bent-Over Dumbbell Row','pull',1,'d','bent-over-db-row','Hinge forward with a long back.|Pull your elbows to your hips and squeeze for 2 seconds.|Lower for 3 seconds.','Rest one hand on a chair.');
+x('revfly','Reverse Fly','pull',1,'d','dumbbell-reverse-fly','Hinge forward with soft elbows.|Open your arms wide to shoulder height.|Squeeze your shoulder blades and lower slowly.','Leave the dumbbells down.');
+x('shrug','Shoulder Shrugs','pull',1,'d','db-shrug','Stand tall with the dumbbells by your sides.|Lift your shoulders towards your ears and pause.|Lower them slowly.','Leave the dumbbells down.');
+x('armrow','Single-Arm Dumbbell Row','pull',2,'sdc','single-arm-db-row','Rest one hand and knee on a sofa or firm chair.|Pull the dumbbell towards your hip.|Lower for 3 seconds without twisting.','Make the movement smaller.');
+x('facepull','Dumbbell Face Pull','pull',2,'d','dumbbell-face-pull','Hinge forward with a long back.|Pull the dumbbells towards your face with elbows high.|Squeeze and lower slowly.','Leave the dumbbells down.');
+x('rowpause','Bent-Over Row With Pause','pull',2,'d','bent-over-db-row','Hinge forward with a long back.|Row and hold for 3 seconds at the top.|Lower for 3 seconds.','Shorten the pause.');
+x('armrowpause','Single-Arm Row With Pause','pull',3,'sdc','single-arm-db-row','Rest one hand and knee on a sofa or firm chair.|Row and hold for 3 seconds at the top.|Lower for 3 seconds.','Skip the pause.');
+x('plankrow','High Plank Rows','pull',3,'dw','renegade-row','Hold a high plank on the dumbbells with wide feet.|Row one elbow up without twisting.|Lower and swap.','Drop your knees.');
+x('flypause','Reverse Fly With Pause','pull',3,'d','dumbbell-reverse-fly','Hinge forward with soft elbows.|Open your arms and hold for 3 seconds.|Lower for 3 seconds.','Skip the pause.');
 
 /* ---------- Back: floor ---------- */
-x('superpulse','Superman Pulses','prone',1,'Lb','86;84,84;;274,274;@b','78;72,72;;284,284;@b','Lie face down with arms forward.|Lift your chest and legs a little.|Pulse gently and look at the mat.','Keep your feet down.');
-x('swim','Prone Swimming','prone',1,'Lb','80;66,66;88,88;272,272;286,286@b','80;88,88;66,66;286,286;272,272@b','Lie face down and lift slightly.|Flutter the opposite arm and leg.|Keep your neck long and breathe.','Move only your arms.');
-x('birddog','Bird Dog','prone',1,'Lsw','80;200,120;180,180;130,250;180,270@g','76;76,76;180,180;272,272;180,270@g','Start on hands and knees.|Reach the opposite arm and leg away.|Draw elbow to knee under you and repeat.','Move only the leg.');
-x('cobrapush','Cobra Push-Up','prone',1,'L','88;285,110;;270,270;@b','52;205,165;;270,270;@b','Lie face down with hands by your ribs.|Lift your chest using your back first, then your arms.|Lower one bone at a time.','Make the lift smaller.');
-x('superlat','Superman to Lat Pulldown','prone',2,'Lb','80;75,75;;276,276;@b','78;258,66;;276,276;@b','Lift your chest with arms long.|Pull your elbows down to your ribs.|Reach forward again without dropping your chest.','Rest your chest between reps.');
-x('swimpull','Prone Swimmer Pulls','prone',2,'Lb','82;78,78;;272,272;@b','80;262,262;;272,272;@b','Lie face down with arms forward.|Sweep your arms round to your hips.|Return slowly with hands off the floor.','Rest your forehead on a towel.');
-x('birdpulse','Bird Dog Pulse','prone',2,'Lsw','76;80,80;180,180;264,264;180,270@g','76;70,70;180,180;280,280;180,270@g','Reach the opposite arm and leg away.|Pulse both up a few centimetres.|Keep your hips level.','Move only the leg.');
-x('revplank','Reverse Plank','prone',3,'Lhw',RPLANK,RPLANK,'Sit with hands behind your hips.|Lift your hips into a straight line.|Open your chest and hold.','Bend your knees into a tabletop.');
-x('revlift','Reverse Plank Leg-Lifts','prone',3,'Lw',RPLANK,'292;180,180;;80,80;112,112@h','Hold a reverse plank.|Lift one straight leg without dropping your hips.|Lower and swap.','Hold without the leg lift.');
-x('revknee','Reverse Plank Knee-Drive','prone',3,'Lw',RPLANK,'292;180,180;;30,130;112,112@h','Hold a reverse plank.|Draw one knee towards your chest.|Straighten it and swap.','Hold without the knee drive.');
+x('superman','Superman','prone',1,'b','superman','Lie face down with arms forward.|Lift your chest, arms and legs a little.|Pause, then lower slowly and look at the mat.','Keep your feet down.');
+x('birddog','Bird Dog','prone',1,'sw','bird-dog','Start on hands and knees.|Reach the opposite arm and leg away.|Return slowly and keep your hips level.','Move only the leg.');
+x('sphinx','Sphinx Hold','prone',1,'h','sphinx-pose*1','Lie face down and prop yourself on your forearms.|Draw your shoulders down and lift your chest.|Hold gently and breathe.','Slide your elbows further forward.');
+x('superpause','Superman With Pause','prone',2,'b','superman','Lie face down with arms forward.|Lift and hold for 3 seconds.|Lower for 3 seconds.','Keep your feet down.');
+x('birdhold','Bird Dog Hold','prone',2,'shw','bird-dog-hold*1','Start on hands and knees.|Reach the opposite arm and leg away.|Hold with level hips.','Reach only the leg.');
+x('locust','Locust Hold','prone',2,'hb','locust-pose*1','Lie face down with arms by your sides.|Lift your chest, arms and legs.|Hold and keep your neck long.','Keep your feet down.');
+x('dogup','Down Dog to Up Dog','prone',2,'wb','downward-dog-to-upward-dog','Start in an upside-down V.|Move forward and lift your chest with your hips low.|Push back again.','Rest your knees on the mat.');
+x('revplank','Reverse Plank','prone',3,'hw','reverse-plank*1','Sit with hands behind your hips.|Lift your hips into a straight line.|Open your chest and hold.','Bend your knees into a tabletop.');
+x('revlift','Reverse Plank Leg-Lifts','prone',3,'w','pilates-leg-pull-back','Hold a reverse plank.|Lift one straight leg without dropping your hips.|Lower and swap.','Hold without the leg lift.');
 
 /* ---------- Core: planks ---------- */
-x('eplank','Elbow Plank','plank',1,'Lh',EPLANK,EPLANK,'Elbows under your shoulders.|Squeeze your glutes and pull your ribs down.|Stop when your hips start to sag.','Rest your knees on the mat.');
-x('kneeside','Bent Knee Side Plank','plank',1,'Lsh','292;180,90;0,0;112,268;@h','292;180,90;0,0;112,268;@h','Rest on one elbow with knees bent.|Lift your hips into a straight line.|Reach the top arm up and hold.','Rest briefly halfway.');
-x('tablehold','Tabletop Reverse Plank','plank',1,'Lhw',TABLE,TABLE,'Sit with hands behind you and feet flat.|Lift your hips level with your knees.|Open your chest and hold.','Lift your hips halfway.');
-x('saw','Body Saw Plank','plank',2,'L','80;180,90;;260,260;@h','80;205,90;;260,260;@h','Hold an elbow plank.|Rock forward and back from your toes.|Keep your lower back still.','Make the movement smaller.');
-x('sideplank','Side Plank','plank',2,'Lsh','282;180,90;0,0;102,102;@h','282;180,90;0,0;102,102;@h','Stack your feet with your elbow under your shoulder.|Lift your hips into a straight line.|Hold and breathe.','Bend your bottom knee.');
-x('kneechest','Knees to Chest Plank','plank',2,'Lw',PLANK,'74;180,180;;122,236;249,249@h','Hold a high plank.|Bring one knee slowly to your chest and pause.|Return and swap.','Raise your hands on a sofa.');
-x('hipdip','Side Plank Hip-Dips','plank',3,'Ls','300;180,90;0,0;95,95;@h','280;180,90;0,0;104,104;@h','Hold a side plank.|Lower your hip towards the mat.|Lift a little higher than your start.','Bend your bottom knee.');
-x('longplank','Long Elbow Plank','plank',3,'h','82;160,90;;262,262;@h','82;160,90;;262,262;@h','Set an elbow plank, then move your elbows a little forward.|Squeeze everything.|Stop when your lower back takes over.','Move your elbows back under your shoulders.');
-x('planktwist','High Plank Knee Twists','plank',3,'Lw',PLANK,'74;180,180;;130,215;249,249@h','Hold a high plank.|Drive one knee towards the opposite elbow.|Return and swap with control.','Raise your hands on a sofa.');
+x('eplank','Elbow Plank','plank',1,'h','plank*1','Elbows under your shoulders.|Squeeze your glutes and pull your ribs down.|Stop when your hips start to sag.','Rest your knees on the mat.');
+x('raisedplank','Raised Elbow Plank','plank',1,'hc','incline-plank-hold*1','Forearms on a sturdy, stable surface.|Step back until your body is one line.|Hold and keep breathing.','Use a higher surface.');
+x('highplank','High Plank','plank',1,'hw','high-plank*1','Hands under your shoulders, arms straight.|Push the floor away and squeeze your glutes.|Hold one line from head to heels.','Rest your knees on the mat.');
+x('bearhold','Bear Hold','plank',1,'hw','bear-plank-hold*1','Start on hands and knees.|Lift your knees a few centimetres.|Hold with a flat back.','Rest your knees every few seconds.');
+x('sideplank','Side Plank','plank',2,'shw','side-plank*1','Stack your shoulder over your hand.|Lift your hips into a straight line.|Reach the top arm up and hold.','Rest on your elbow and bottom knee.');
+x('dogknee','Down Dog Knee Tucks','plank',2,'w','downward-dog-knee-tuck','Start in an upside-down V.|Draw one knee towards your chest.|Step back and swap.','Bend both knees.');
+x('kneetuck','Plank Knee Tucks','plank',2,'w','plank-knee-tuck','Hold a high plank.|Draw one knee slowly to your chest.|Step back quietly and swap.','Put your hands on a chair.');
+x('legpull','Plank Leg Lifts','plank',3,'w','pilates-leg-pull-front','Hold a high plank.|Lift one straight leg without moving your hips.|Lower and swap.','Rest on your forearms.');
+x('onearmplank','Single-Arm Plank','plank',3,'shw','single-arm-plank*1','Hold a high plank with wide feet.|Put one hand on your lower back.|Hold without twisting.','Drop your knees.');
 
 /* ---------- Core: front ---------- */
-x('deadbug','Dead Bug','flex',1,'L',DEADBUG,'270;285,285;0,0;0,90;80,82@b','Press your lower back into the mat.|Lower the opposite arm and leg slowly.|Return and swap without arching.','Move only your legs.');
-x('legraise','Leg Raises','flex',1,'L','270;90,90;;2,2;@b','270;90,90;;68,68;@b','Lie down with legs up and hands under your hips.|Lower your legs only as far as your back stays flat.|Lift them back up.','Bend your knees.');
-x('revcrunch','Reverse Crunches','flex',1,'L','270;90,90;;10,100;@s','256;90,90;;330,60;@s','Lie with knees over hips.|Curl your hips off the mat.|Lower slowly without swinging.','Make the curl smaller.');
-x('hollow','Bent Knee Hollow Hold','flex',2,'Lh','296;85,85;;30,95;@b','296;85,85;;30,95;@b','Lift your shoulders with knees bent over your hips.|Reach your arms forward.|Keep your lower back pressed down and hold.','Keep your head down.');
-x('slcrunch','Straight Leg Crunches','flex',2,'L','270;10,10;;5,5;@b','302;35,35;;5,5;@b','Lie with your legs straight up.|Reach towards your toes and lift your shoulders.|Lower slowly.','Bend your knees.');
-x('flutter','Flutter Kicks','flex',2,'L','290;90,90;;62,62;76,76@b','290;90,90;;76,76;62,62@b','Lie down and press your lower back into the mat.|Make small fast kicks.|Raise your legs higher if your back arches.','Keep your head down and legs higher.');
-x('ecclegs','Eccentric Leg Raises','flex',2,'L','270;90,90;;2,2;@b','270;90,90;;74,74;@b','Start with your legs straight up.|Take 5 seconds to lower them.|Bend your knees to bring them back.','Stop halfway down.');
-x('butterflysit','Butterfly Sit-Ups','flex',3,'L','270;285,285;;62,150;@b','20;85,85;;62,150;@b','Lie with the soles of your feet together.|Roll up to sitting and reach past your feet.|Roll down slowly.','Use your hands to help.');
-x('sprinter','Sprinter Crunches','flex',3,'L','270;100,60;80,80;84,84;@b','330;110,30;240,170;25,120;84,84@b','Lie long with elbows bent.|Sit up and drive one knee to the opposite elbow.|Lower and swap.','Do bicycle crunches.');
-x('scissor','Vertical Scissor Kicks','flex',3,'L','290;60,60;;5,5;72,72@b','290;60,60;;72,72;5,5@b','Lie with one leg up and one low.|Swap them in a steady scissor.|Keep your lower back down.','Keep both legs higher.');
-x('openclose','Seated Leg Open-Close','flex',3,'L','318;190,190;;66,66;@b','318;190,190;;66,66;54,54@b','Lean back on your hands with legs lifted.|Open and close your legs.|Keep your chest lifted.','Bend your knees.');
+x('deadbug','Dead Bug','flex',1,'','dead-bug','Lie with arms up and knees over your hips.|Lower the opposite arm and leg.|Keep your lower back pressed down, then swap.','Move only your legs.');
+x('crunch','Crunches','flex',1,'','crunches','Lie with knees bent and hands behind your head.|Breathe out and lift your shoulders off the mat.|Lower slowly without pulling your neck.','Cross your arms on your chest.');
+x('revcrunch','Reverse Crunch','flex',1,'','reverse-crunches','Lie with knees over your hips.|Curl your hips off the mat.|Lower for 3 seconds.','Make the lift smaller.');
+x('legraise','Leg Raises','flex',2,'','lying-leg-raise','Lie flat with your lower back pressed down.|Lift both legs to the ceiling.|Lower only as far as your back stays down.','Bend your knees.');
+x('situp','Sit-Ups','flex',2,'b','sit-ups','Lie with knees bent and arms crossed.|Curl up one bone at a time.|Lower for 3 seconds.','Do crunches.');
+x('flutter','Flutter Kicks','flex',2,'','flutter-kicks','Lie back with your lower back pressed down.|Lift both legs a little and make small, quick kicks.|Keep your neck relaxed.','Lift your legs higher.');
+x('sixinch','Low Leg Hold','flex',2,'h','six-inch-hold*1','Lie back with your lower back pressed down.|Lift both heels a little off the mat.|Hold and keep breathing.','Lift your legs higher.');
+x('boat','Boat Hold','flex',2,'hb','boat-pose*1','Sit and lean back with a long spine.|Lift your shins to level and reach your arms forward.|Hold with your chest lifted.','Hold behind your thighs.');
+x('cocoon','Tuck and Stretch','flex',2,'','cocoons','Lie back and tuck your knees in to your chest.|Stretch your legs away without touching the floor.|Tuck in again.','Keep your legs higher.');
+x('vup','V-Ups','flex',3,'b','v-ups','Lie long with arms overhead.|Lift your arms and legs to meet in the middle.|Lower slowly.','Bend your knees as you lift.');
+x('hollow','Hollow Hold','flex',3,'h','hollow-body-hold*1','Lie back with your lower back pressed down.|Lift your shoulders and legs, arms by your ears.|Hold and keep breathing.','Bend your knees.');
+x('vsit','V-Sit Hold','flex',3,'hb','v-sit*1','Sit, lean back and lift straight legs.|Reach your arms towards your feet.|Hold with your chest open.','Bend your knees.');
 
 /* ---------- Core: sides ---------- */
-x('seattwist','Seated Oblique Twist','oblique',1,'L','330;80,100;;48,132;@b','330;130,150;;48,132;@b','Sit and lean back with heels down.|Turn your ribs from side to side.|Move slowly and keep your chest up.','Lean back less.');
-x('crab','Crab Knee Touches','oblique',1,'Lw',TABLE,'292;180,180;70,95;30,140;90,180@h','Lift into a crab with hips up.|Bring the opposite hand and knee together.|Swap sides with hips high.','Lower your hips between reps.');
-x('heeltap','Heel Taps','oblique',1,'','290;95,95;;40,140;@f','290;80,80;100,100;40,140;@f','Lie with knees bent and shoulders lifted.|Reach side to side to tap each heel.|Keep your chin off your chest.','Rest your head between taps.');
-x('bicycle','Bicycle Crunches','oblique',2,'L','296;335,235;;350,110;78,78@b','296;335,235;;78,78;350,110@b','Hands behind your head, shoulders lifted.|Turn one shoulder to the opposite knee.|Swap slowly and stretch the leg long.','Keep both feet higher.');
-x('wipers','Windshield Wipers','oblique',2,'L','270;85,85;;12,100;@b','270;85,85;;45,125;@b','Lie with arms wide and knees over hips.|Lower both knees to one side.|Use your waist to bring them back and swap.','Lower only halfway.');
-x('suitmarch','Suitcase March','oblique',2,'sd',STAND,'0;178,178;182,184;95,180;182,180@g','Hold both dumbbells in one hand at your side.|March slowly without leaning.|Stand as if someone is measuring your height.','Use one dumbbell.');
-x('twistbal','Oblique Twist Balance','oblique',3,'L','328;80,100;;55,85;@b','328;130,150;;55,85;@b','Sit and lean back with your feet off the floor.|Turn your ribs from side to side.|Keep your legs still.','Keep your heels down.');
-x('climbreach','Mountain Climber Reach','oblique',3,'Lsw','125;128,128;;300,300;214,214@h','74;180,180;;122,236;249,249@h','From down-dog, lift one leg high.|Shift forward and bring the knee to your elbow.|Push back and reach the leg up again.','Keep the foot low.');
+x('seattwist','Seated Twist','oblique',1,'','russian-twist','Sit with your feet down and lean back slightly.|Turn your chest to one side.|Turn to the other side with control.','Sit up taller.');
+x('heeltap','Heel Taps','oblique',1,'','heel-touches','Lie with knees bent and shoulders lifted.|Reach one hand to the same heel.|Swap sides without lifting higher.','Rest your head between reps.');
+x('crosscrunch','Cross-Body Crunch','oblique',1,'','cross-body-crunch','Lie with knees bent and hands behind your head.|Bring one elbow towards the opposite knee.|Lower and swap.','Keep both feet down.');
+x('sidebend','Dumbbell Side Bends','oblique',1,'d','dumbbell-side-bend','Stand tall with the dumbbells by your sides.|Slide one down your leg.|Pull yourself upright and swap.','Leave the dumbbells down.');
+x('bicycle','Bicycle Crunches','oblique',2,'','bicycle-crunch','Lie with hands behind your head.|Bring one knee in and turn the opposite elbow to it.|Swap slowly in a pedalling motion.','Keep your feet higher.');
+x('wipers','Windshield Wipers','oblique',2,'','supine-windshield-wipers','Lie with arms wide and legs up.|Lower both legs to one side as far as you can control.|Return and swap.','Bend your knees.');
+x('sidebendp','Side Plank Lifts','oblique',3,'sw','pilates-side-bend','Sit on one hip with your hand down.|Press up into a side plank and sweep the arm over.|Lower with control.','Keep the bottom knee down.');
+x('windmill','Dumbbell Windmill','oblique',3,'sd','dumbbell-windmill','Hold one dumbbell overhead with feet wide.|Look at it and slide the other hand down your leg.|Stand up slowly.','Do it without the dumbbell.');
 
-/* ---------- Heart rate ---------- */
-x('lowjack','Low-Impact Jacks','cardio',1,'LF','0;165,170;195,190;176,180;184,180@b','0;25,8;335,352;178,180;215,215@b','Step one foot out as your arms sweep up.|Step in and swap sides.|Find a quick, light rhythm.','Lift your arms to shoulder height only.');
-x('crossmarch','Standing Cross Crawl March','cardio',1,'L','0;150,40;200,240;90,180;182,180@g','0;200,240;150,40;182,180;90,180@f','March with high knees.|Bring the opposite elbow towards each knee.|Stay tall and pick up the pace.','March lower and slower.');
-x('speed','Speedskaters','cardio',1,'LF','35;160,170;250,270;140,190;205,215@b','325;110,90;200,190;155,145;220,170@b','Stand wide and hinge a little.|Sweep the opposite hand towards each foot.|Keep a smooth, brisk rhythm.','Reach only to your knees.');
-x('inch','Inchworms','cardio',1,'Lw','118;160,165;;200,192;@f',PLANK.replace('@h','@f'),'Fold forward and walk your hands out to a plank.|Pause for one breath.|Walk your hands back and stand tall.','Bend your knees.');
-x('highland','Highland Jacks','cardio',2,'LF','0;95,95;265,265;178,180;182,180@b','0;95,95;265,265;150,165;210,195@b','Hold your arms out at shoulder height.|Hop or step your feet out and in.|Land softly with bent knees.','Step instead of hopping.');
-x('climber','Mountain Climbers','cardio',2,'Lw','72;180,180;;122,236;249,249@h','72;180,180;;249,249;122,236@h','Hold a high plank.|Run your knees in one at a time.|Keep your hips low and shoulders over your hands.','Raise your hands on a sofa.');
-x('bearcrawl','Bear Crawl','cardio',2,'Lw','86;170,170;190,190;130,248;155,254@b','86;190,190;170,170;155,254;130,248@b','Hover your knees just off the mat.|Take small steps with the opposite hand and foot.|Go two steps forward and two back.','Hold still and lift one hand at a time.');
-x('stepback','Bear Step Backs','cardio',2,'Lw',BEAR,'78;180,180;;245,245;140,250@h','Hover on hands and toes.|Step one foot back to a plank, then return.|Swap legs and keep your hips still.','Lower your knees between steps.');
-x('jacks','Jumping Jacks','cardio',2,'LjF','0;165,170;195,190;176,180;184,180@b','0;25,8;335,352;155,155;205,205@b','Jump your feet out as your arms swing up.|Jump back in.|Land softly.','Do low-impact jacks.');
-x('stance','Stance Switches','cardio',2,'LjF','8;150,60;210,300;170,185;190,175@b','20;150,60;210,300;125,195;235,165@b','Hop from a narrow stance to a wide half squat.|Hop back in.|Keep the landings quiet.','Step out and in.');
-x('skater','Skater Jumps','cardio',3,'LjF','20;130,120;230,240;165,185;205,250@b','340;120,110;230,240;155,110;195,175@b','Leap sideways from one foot to the other.|Land with a soft knee.|Pause for balance before the next leap.','Step instead of leaping.');
-x('squatjump','Squat Jumps','cardio',3,'Ljn','28;95,95;;104,200;@f','0;200,200;;178,180;@f^16','Sit into a squat.|Jump up and reach tall.|Land softly, straight into the next squat.','Rise onto your toes instead.');
-x('skier','Skier Jumps','cardio',3,'Lj','45;235,240;;130,205;@f','5;60,50;;170,185;@f^14','Stand with feet together and hinge like a skier.|Swing your arms and hop side to side.|Stay light on your feet.','Step side to side.');
-x('frogger','Bear to Frogger','cardio',3,'Lw',PLANK,'70;180,180;;75,205;@h','Hold a high plank.|Step or hop your feet to the outside of your hands.|Return to the plank.','Step one foot at a time.');
-x('plankjack','Fast Step-Out Plank','cardio',3,'w',PLANK,'69;180,180;;249,249;240,246@h','Hold a high plank.|Step your feet out and in quickly.|Keep your hips level.','Raise your hands on a sofa.');
+/* ---------- Cardio ---------- */
+x('stepjack','Step-Out Jacks','cardio',1,'','jumping-jacks','Stand tall.|Step one foot wide as your arms go overhead.|Step in and swap feet quickly. No jumping.','Raise your arms only to shoulder height.');
+x('kneemarch','High-Knee March','cardio',1,'','high-knees-switch','Lift one knee to hip height.|Drive the opposite arm forward.|March quickly and stay tall.','March lower.');
+x('squatreach','Squat and Reach','cardio',1,'n','squat-reach','Sit into a squat.|Stand up fast and reach both arms overhead.|Flow into the next one.','Make the squat smaller.');
+x('punchup','Overhead Punches','cardio',1,'','bodyweight-overhead-press','Stand with fists at your shoulders.|Punch both arms up.|Pull them down quickly and keep your ribs down.','Go slower.');
+x('inch','Inchworms','cardio',1,'w','inchworm-plank','Fold forward and put your hands on the floor.|Walk your hands out to a plank.|Walk them back in and stand up.','Bend your knees.');
+x('stepburpee','Step-Back Burpees','cardio',2,'w','step-burpee*3','Squat and put your hands on the floor.|Step back to a plank, one foot at a time.|Step in and stand tall.','Put your hands on a chair.');
+x('climber','Mountain Climbers','cardio',2,'w','plank-knee-tuck','Hold a high plank.|Drive one knee towards your chest.|Swap quickly and keep your hips low.','Put your hands on a chair.');
+x('dogdrive','Down Dog Knee Drives','cardio',2,'w','downward-dog-to-knee-drive','Start in an upside-down V.|Swing forward and drive one knee under you.|Push back and swap.','Go slower.');
+x('faststep','Fast Step-Ups','cardio',2,'c','step-ups','Use a low, sturdy step.|Step up, up, down, down at a steady pace.|Swap the leading foot halfway.','Use a lower step.');
+x('jacks','Jumping Jacks','cardio',2,'j','jumping-jacks','Stand tall.|Jump your feet wide as your arms go overhead.|Jump back in and land softly.','Step out instead of jumping.');
+x('highknees','High Knees','cardio',2,'j','high-knees-switch','Run on the spot with knees to hip height.|Land softly on the balls of your feet.|Pump your arms.','March instead.');
+x('heelflick','Heel Flicks','cardio',2,'j','heel-flicks*1','Jog on the spot.|Kick your heels towards your bottom, one after the other.|Land softly.','Do it walking.');
+x('squatjump','Squat Jumps','cardio',3,'jn','jump-squat','Sit into a squat.|Jump up and straighten your legs.|Land softly and sink into the next one.','Rise onto your toes instead of jumping.');
+x('jumplunge','Jumping Lunges','cardio',3,'jn','plyo-lunge','Lower into a lunge.|Jump and swap legs in the air.|Land softly with bent knees.','Step back into each lunge.');
+x('burpee','Burpees','cardio',3,'jw','burpee*3','Squat and put your hands on the floor.|Jump your feet back to a plank.|Jump them in, then jump up.','Step instead of jumping.');
 
 /* ---------- Warm-up ---------- */
-x('kneehug','Alternating Knee Hugs','warm',1,'Ll',STAND,'0;130,60;;70,185;182,180@g','Stand tall and hug one knee to your chest.|Release and swap.');
-x('cradle','Alternating Hip Cradles','warm',1,'LlF',FSTAND,'0;150,230;210,130;110,250;186,182@b','Lift one shin across your body and support it with both hands.|Stand tall, then swap.');
-x('hurdle','Reverse Hurdle Steps','warm',1,'LlF',FSTAND,'0;130,230;230,130;95,180;186,182@b','Lift one knee and open it out to the side.|Step down behind and swap.');
-x('prayer','Prayer Squat Opener','warm',1,'LlnF','0;150,250;210,110;112,185;248,175@b','6;150,250;210,110;100,190;260,170@b','Sit into a wide squat with palms together.|Press your knees open with your elbows and rock side to side.');
-x('ninety','90/90 Hip Openers','warm',1,'Ll','0;85,85;;86,268;96,272@b','14;85,85;;96,270;84,266@b','Sit with both knees bent to one side.|Lift your knees over to the other side and stay tall.');
-x('swings','Forward Leg Swings','warm',1,'LlsW','0;120,95;270,270;140,140;182,180@g','0;120,95;270,270;215,215;182,180@g','Hold a wall.|Swing one leg forward and back in a relaxed arc.');
-x('armcircle','Arm Circles','warm',1,'LuF','0;60,60;300,300;172,178;188,182@b','0;130,130;230,230;172,178;188,182@b','Circle your arms forwards for half the time.|Then circle them backwards.');
-x('robot','Robot Arms','warm',1,'LuF','0;92,2;268,358;172,178;188,182@b','0;92,178;268,182;172,178;188,182@b','Hold your elbows out at shoulder height.|Rotate your forearms up and down slowly.');
-x('scap','Kneeling Scapular Activation','warm',1,'Lu',QUAD,'82;180,180;;180,270;@h','On hands and knees with straight arms.|Sink your chest, then push the floor away.');
-x('catcow','Kneeling Cat-Cow','warm',1,'Lua','70;180,180;;180,270;@h','86;180,180;;180,270;@h','On hands and knees, round your back as you breathe out.|Lift your chest as you breathe in.');
-x('chestdyn','Dynamic Chest Stretch','warm',1,'LuF','0;88,88;272,272;172,178;188,182@b','0;110,250;250,110;172,178;188,182@b','Open your arms wide.|Cross them in front, then open again.');
-x('dynneedle','Dynamic Thread the Needle','warm',1,'Lus','100;200,250;180,180;180,270;@g','76;10,5;180,180;180,270;@g','On hands and knees, slide one arm under your chest.|Sweep it up to the ceiling and follow with your eyes.');
-x('beardog','Bear to Down-Dog','warm',1,'Lwa',BEAR,DOG,'Hover your knees off the mat.|Push your hips up and back, then return.');
-x('trunk','Standing Trunk Twists','warm',1,'LaF','0;110,240;250,120;172,178;188,182@b','0;80,60;250,240;172,178;188,182@b','Stand with soft knees.|Turn side to side and let your arms swing.');
-x('windmill','Windmill Twists','warm',1,'LaF','0;92,92;268,268;155,160;205,200@b','70;180,180;0,0;155,160;205,200@b','Stand wide with your arms out.|Fold and reach one hand to the opposite foot, then swap.');
-x('ohreach','Alternating Overhead Reach','warm',1,'LaF','12;5,355;200,190;172,178;188,182@b','348;160,170;355,5;172,178;188,182@b','Stand tall and reach one arm up and over.|Swap sides in a smooth rhythm.');
+x('swings','Leg Swings','warm',1,'ls','leg-swing-front-to-back','Hold a wall if you need to.|Swing one leg back and forward.|Stay tall and let it loosen.');
+x('latswing','Side Leg Swings','warm',1,'ls','lateral-leg-swing','Hold a wall if you need to.|Swing one leg across and out to the side.|Keep your hips facing forward.');
+x('ninety','90/90 Hip Switches','warm',1,'l','90-90-switch','Sit with knees bent and hands behind you.|Drop both knees to one side.|Lift and roll them to the other side.');
+x('halflift','Forward Fold to Half Lift','warm',1,'l','standing-forward-fold-to-half-lift','Fold forward with soft knees.|Slide your hands up your shins and lengthen your back.|Fold down again.');
+x('pedal','Down Dog Pedals','warm',1,'lw','downward-dog-pedal','Make an upside-down V.|Bend one knee and press the other heel down.|Swap slowly.');
+x('halfsplit','Lunge to Half Split','warm',1,'ls','low-lunge-to-half-split','Start in a low lunge.|Shift your hips back and straighten the front leg.|Rock forward again.');
+x('warmcalf','Easy Calf Raises','warm',1,'l','bodyweight-calf-raise','Stand tall.|Rise onto your toes.|Lower and repeat at an easy pace.');
+x('warmsit','Easy Squats','warm',1,'l','bodyweight-squat','Stand hip-width with arms forward.|Sit a little way down.|Stand and repeat at an easy pace.');
+x('catcow','Cat Cow','warm',1,'lua','cat-cow-flow','Start on hands and knees.|Let your belly drop and look forward.|Round your back and tuck your chin.');
+x('rolldown','Roll Down','warm',1,'a','pilates-roll-down','Stand tall.|Roll down one bone at a time and let your arms hang.|Roll up slowly.');
+x('worlds','World\'s Greatest Stretch','warm',1,'as','worlds-greatest-stretch','Step into a long lunge with both hands down.|Turn and reach one arm to the ceiling.|Bring it back and repeat.');
+x('warmmarch','Easy March','warm',1,'a','high-knees-switch','March on the spot.|Lift your knees a little higher each time.|Swing your arms.');
+x('sideflow','Side Bend Flow','warm',1,'ua','standing-side-bend-flow','Stand tall and reach your arms overhead.|Lean to one side and feel your waist stretch.|Come up and lean to the other side.');
+x('armlift','Arm Raises','warm',1,'u','bodyweight-lateral-raise','Stand tall.|Lift your arms out to shoulder height.|Lower slowly and breathe.');
+x('armpress','Easy Overhead Reaches','warm',1,'u','bodyweight-overhead-press','Stand with fists at your shoulders.|Reach both arms up.|Draw your elbows down and squeeze your back.');
+x('dynneedle','Thread the Needle Flow','warm',1,'us','thread-the-needle-flow','Start on hands and knees.|Slide one arm under your body and lower the shoulder.|Return to the start.');
+x('spinetwist','Seated Spine Twist','warm',1,'u','pilates-spine-twist','Sit tall with arms wide.|Turn from your waist to one side.|Come back and turn to the other side.');
 
-x('gorilla','Gorilla Squats','warm',1,'Lln','50;170,175;;140,200;@f','105;175,180;;165,190;@f','Hold your toes in a low squat with your chest up.|Lift your hips to stretch your hamstrings, then sink again.');
-x('pedal','Downward Dog Pedal','warm',1,'Llw','130;130,130;;200,235;214,214@h','130;130,130;;214,214;200,235@h','Hold a down-dog.|Bend one knee and press the other heel down, then swap.');
-x('adrock','Adductor Rocks','warm',1,'Lls','80;180,150;;180,270;120,120@h','66;160,130;;150,270;112,112@h','On hands and knees, stretch one leg out to the side.|Rock your hips back and forward.');
-x('quadreach','Quad Stretch With Reach','warm',1,'Ll','0;178,176;;182,180;178,180@f','2;5,5;205,200;182,180;178,320@f','Stand on one leg and hold the other foot behind you.|Reach your free arm up, then swap.');
-x('scorp','Prone Scorpion','warm',1,'La','90;60,60;120,60;270,270;@b','90;60,60;120,60;300,350;270,270@b','Lie face down with your arms wide.|Reach one foot across towards the opposite hand, then swap.');
-x('dogpigeon','Down-Dog to Pigeon','warm',1,'Lwl',DOG,'14;160,185;;88,266;268,268@h','Start in a down-dog.|Bring one shin forward into pigeon, push back and swap.');
-
-/* ---------- Stretch ---------- */
-x('fig4','Figure Four Stretch','stretch',1,'Lsl','270;70,60;;10,100;350,110@b','270;70,60;;0,100;340,110@b','Lie down and cross one ankle over the other knee.|Draw the leg in until you feel the outer hip.');
-x('pigeon','Pigeon Stretch','stretch',1,'Lsl','8;165,185;;88,266;268,268@b','14;160,185;;88,266;268,268@b','Bring one shin forward on the mat.|Lengthen the back leg and settle your hips. Swap to figure four if your knee complains.');
-x('hams','Hamstring Stretch','stretch',1,'Lsl','30;110,110;;90,90;70,250@b','42;105,100;;90,90;70,250@b','Sit with one leg long and the other foot in.|Tip forward from your hips.');
-x('quad','Quad Stretch','stretch',1,'Lsl','270;300,240;120,100;95,265;90,90@b','270;300,240;120,100;105,268;90,90@b','Lie on your side.|Hold the top ankle and bring your heel towards your hip.');
-x('hipflex','Hip Flexor Stretch','stretch',1,'Lsl','0;8,4;;94,180;195,270@f','354;4,0;;88,186;205,270@f','Kneel with one foot forward.|Tuck your hips under, ease forward and reach up.');
-x('butterfly','Butterfly Stretch','stretch',1,'LlF','0;160,170;200,190;80,255;280,105@b','6;160,170;200,190;88,262;272,98@b','Sit with the soles of your feet together.|Let your knees drop and fold forward gently.');
-x('frogst','Frog Stretch','stretch',1,'Ll','96;170,90;;150,270;@k','98;150,90;;135,270;@k','Come to your forearms with knees wide.|Ease your hips back until you feel your inner thighs.');
-x('wide','Wide-Leg Forward Fold','stretch',1,'LlF','0;160,160;200,200;100,100;260,260@b','20;130,130;170,170;100,100;260,260@b','Sit with legs wide.|Walk your hands forward with a long back.');
-x('happy','Happy Baby Stretch','stretch',1,'Ll','270;50,40;;20,0;@b','270;50,40;;12,356;@b','Lie down and hold your feet or shins.|Bring your knees towards your armpits and relax your back.');
-x('calf','Wall Calf Stretch','stretch',1,'LslV','14;80,60;;150,195;200,200@f','18;78,50;;146,195;202,202@f','Hands on a wall with one leg back.|Press the back heel down.');
-x('lizard','Twisted Lizard Stretch','stretch',1,'Lsl','60;180,180;;88,195;252,262@f','64;0,0;180,180;88,195;252,262@g','Step one foot outside your hands.|Turn your chest and reach one arm up.');
-x('child','Child\'s Pose','stretch',1,'Lu',CHILD,'98;94,94;;108,270;@k','Sit your hips to your heels.|Reach your arms forward and breathe into your back.');
-x('puppy','Puppy Pose','stretch',1,'Lu','122;112,100;;180,270;@k','128;112,100;;180,270;@k','Keep your hips over your knees.|Walk your hands forward and melt your chest down.');
-x('crosslat','Cross-Body Lat Stretch','stretch',1,'Lsu','96;95,93;120,100;106,270;@k','98;96,92;120,100;110,270;@k','From child\'s pose, reach one arm across.|Sink your hip to the opposite side.');
-x('needle','Thread the Needle','stretch',1,'Lsu','112;215,260;95,90;180,270;@k','116;215,260;95,90;180,270;@k','On hands and knees, slide one arm under.|Rest your shoulder and head on the mat.');
-x('chestopen','Kneeling Chest Opener','stretch',1,'Lu','356;205,195;;180,270;@k','350;220,205;;180,270;@k','Kneel tall and clasp your hands behind you.|Lift your chest and draw your shoulders back.');
-x('tric','Seated Tricep Stretch','stretch',1,'LsuF','0;10,215;340,60;80,260;280,100@b','4;5,215;340,60;80,260;280,100@b','Sit tall with one elbow pointing up.|Guide it gently with the other hand.');
-x('cobra','Cobra Stretch','stretch',1,'Lu','50;205,165;;270,270;@b','42;195,170;;270,270;@b','Lie face down with hands under your shoulders.|Lift your chest gently and keep your hips heavy.');
-x('walllat','Wall Lat Stretch','stretch',1,'LuV','78;70,70;;170,180;@f','86;66,66;;172,180;@f','Place your hands on a wall and step back.|Sink your chest between your arms.');
-x('suptwist','Supine Twist','stretch',1,'Lsu','270;280,280;80,80;60,150;90,90@b','270;280,280;80,80;75,160;90,90@b','Lie down and draw one knee across your body.|Keep both shoulders heavy.');
-x('sidest','Side Stretch','stretch',1,'LsuF','10;5,340;170,175;130,182;215,235@b','20;12,350;170,175;125,182;215,235@b','Kneel with one leg out to the side.|Reach up and over that leg.');
-x('spinal','Seated Spinal Twist','stretch',1,'Lsu','0;195,190;120,60;50,160;90,90@b','4;205,195;120,60;50,160;90,90@b','Sit with one foot over the other leg.|Grow tall, then turn towards the raised knee.');
-x('dragon','Dragon Stretch','stretch',1,'Lsl','30;150,150;;92,182;215,270@f','24;150,150;;84,190;225,270@f','Take a low lunge with your back knee down.|Sink your hips forward and keep your chest open.');
-x('kneechestst','Knee to Chest','stretch',1,'Lsl','270;70,40;;10,120;90,90@b','270;66,36;;345,120;90,90@b','Lie down and hug one knee in.|Keep the other leg long and heavy.');
-x('supbutter','Supine Butterfly Stretch','stretch',1,'Ll','270;95,95;;62,142;@b','270;95,95;;70,130;@b','Lie down with the soles of your feet together.|Let your knees fall open and breathe slowly.');
-x('banana','Wall Banana Stretch','stretch',1,'LsuV','6;35,50;60,70;178,180;184,180@f','14;40,55;64,74;176,180;186,180@f','Stand side-on to a wall with both hands on it.|Push your hip away to make a long curve.');
-x('wrist','Quadruped Wrist Extension','stretch',1,'Lu','76;180,180;;180,270;@h','68;188,182;;188,270;@h','On hands and knees, turn your fingers towards your knees.|Rock back gently.');
-x('crossfold','Seated Cross-Legged Forward Fold','stretch',1,'LluF','6;150,160;200,190;78,262;282,98@b','24;120,130;190,170;78,262;282,98@b','Sit with your legs crossed.|Walk your hands forward and relax your neck.');
-x('corpse','Corpse Pose','rest',1,'L','270;95,95;;90,90;@b','270;95,95;;90,90;@b','Lie still with your eyes closed.|Breathe in for 4 and out for 6.');
-if (typeof module !== 'undefined') module.exports = { EX };
+/* ---------- Stretches ---------- */
+x('pigeon','Pigeon Pose','stretch',1,'sl','pigeon-stretch*1','Bring one shin in front of you and the other leg long behind.|Square your hips.|Stay tall, or fold forward if it feels good.','Put a cushion under your hip.');
+x('hams','Head to Knee Stretch','stretch',1,'sl','head-to-knee-pose*1','Sit with one leg long and the other foot at your thigh.|Reach towards your foot.|Relax your neck.','Hold your shin.');
+x('fold','Seated Forward Fold','stretch',1,'l','seated-forward-fold*1','Sit with both legs long.|Tip from your hips and reach forward.|Soften your knees if they pull.','Hold your shins.');
+x('standfold','Standing Forward Fold','stretch',1,'l','standing-forward-fold*1','Stand and fold from your hips.|Let your head and arms hang.|Keep your knees soft.','Rest your hands on a chair.');
+x('quad','Standing Quad Stretch','stretch',1,'sl','standing-quad-stretch*1','Stand tall and hold one foot behind you.|Keep your knees close together.|Tuck your tailbone slightly.','Hold a wall.');
+x('lyquad','Lying Quad Stretch','stretch',1,'sl','lying-quad-stretch*1','Lie on your side.|Hold the top foot and draw it towards your bottom.|Keep your knees together.','Loop a towel round your foot.');
+x('hipflex','Kneeling Hip Flexor Stretch','stretch',1,'sl','kneeling-hip-flexor-stretch*1','Kneel with one foot in front.|Tuck your tailbone and move your hips forward.|Stay tall.','Put a cushion under your knee.');
+x('lowlunge','Low Lunge Reach','stretch',1,'sl','low-lunge*1','Take a long lunge with the back knee down.|Sink your hips forward.|Reach both arms up.','Rest your hands on your front thigh.');
+x('butterfly','Butterfly Stretch','stretch',1,'l','butterfly-stretch*1','Sit with the soles of your feet together.|Hold your feet and sit tall.|Let your knees drop.','Sit on a cushion.');
+x('frogst','Frog Stretch','stretch',1,'l','frog-stretch*1','From hands and knees, slide your knees wide.|Rest on your forearms.|Ease your hips back.','Keep your knees closer.');
+x('wide','Wide-Leg Forward Fold','stretch',1,'l','wide-legged-forward-fold*1','Stand with your feet wide.|Fold from your hips and let your hands hang to the floor.|Keep your knees soft.','Rest your hands on a chair.');
+x('straddle','Seated Straddle','stretch',1,'l','seated-straddle-stretch*1','Sit with your legs wide.|Walk your hands forward.|Keep your back long.','Sit on a cushion.');
+x('happy','Happy Baby Pose','stretch',1,'l','happy-baby*1','Lie back and hold your feet or shins.|Draw your knees towards your armpits.|Keep your lower back on the mat.','Hold behind your knees.');
+x('calfst','Calf Stretch','stretch',1,'sl','standing-calf-stretch*1','Stand with one foot well behind you.|Press the back heel down and keep that knee straight.|Lean gently forward.','Rest your hands on a wall.');
+x('lizard','Lizard Pose','stretch',1,'sl','lizard-stretch*1','Step one foot outside your hands.|Sink your hips.|Breathe into the stretch.','Put your back knee down.');
+x('wallham','Wall Hamstring Stretch','stretch',1,'sl','wall-hamstring-stretch*1','Lie in a doorway with one leg up the frame.|Straighten that knee as far as is comfortable.|Relax your shoulders.','Move further from the wall.');
+x('adductst','Standing Inner Thigh Stretch','stretch',1,'sl','standing-adductor-stretch*1','Stand very wide.|Bend one knee and keep the other leg straight.|Rest your hands on your thigh.','Take a narrower stance.');
+x('sideangle','Side Angle Stretch','stretch',1,'sl','extended-side-angle*1','Take a wide stance and bend one knee.|Rest that forearm on your thigh.|Reach the other arm over your ear.','Keep your hand on your hip.');
+x('kneechestst','Knee to Chest','stretch',1,'sl','knee-to-chest-stretch*1','Lie on your back.|Hug one knee to your chest.|Keep the other leg long.','Bend the other knee.');
+x('supbutter','Reclined Butterfly','stretch',1,'l','reclined-butterfly*1','Lie back with the soles of your feet together.|Let your knees fall open.|Rest your arms by your sides.','Put cushions under your knees.');
+x('legswall','Legs Up the Wall','stretch',1,'l','legs-up-the-wall*1','Lie with your hips close to a wall.|Rest your legs up against it.|Breathe slowly.','Move further from the wall.');
+x('child','Child\'s Pose','stretch',1,'u','childs-pose*1','Kneel and sit back to your heels.|Reach your arms forward.|Rest your forehead down.','Put a cushion under your hips.');
+x('puppy','Puppy Pose','stretch',1,'u','puppy-pose*1','Kneel with your hips over your knees.|Walk your hands forward.|Let your chest sink.','Rest your forehead on a cushion.');
+x('crosslat','Cross-Body Shoulder Stretch','stretch',1,'su','cross-body-shoulder-stretch*1','Bring one arm across your chest.|Hold it with the other arm.|Keep your shoulder down.');
+x('needle','Thread the Needle','stretch',1,'su','thread-the-needle*1','From hands and knees, slide one arm under you.|Rest your shoulder and head on the mat.|Breathe into your upper back.');
+x('chestopen','Doorway Chest Stretch','stretch',1,'u','doorway-chest-stretch*1','Stand in a doorway with a forearm on each side.|Step through gently.|Feel your chest open.','Lower your elbows.');
+x('tric','Overhead Tricep Stretch','stretch',1,'su','overhead-triceps-stretch*1','Reach one arm up and bend the elbow.|Ease the elbow back with your other hand.|Keep your ribs down.');
+x('cobra','Cobra Stretch','stretch',1,'u','cobra-stretch*1','Lie face down with hands under your shoulders.|Lift your chest gently.|Keep your hips on the mat.','Rest on your forearms.');
+x('suptwist','Supine Spinal Twist','stretch',1,'su','supine-spinal-twist*1','Lie on your back with arms wide.|Drop one knee across your body.|Keep both shoulders down.','Put a cushion under your knee.');
+x('sidest','Standing Side Bend','stretch',1,'su','standing-side-bend*1','Reach both arms overhead.|Lean to one side.|Keep your chest facing forward.');
+x('spinal','Seated Spinal Twist','stretch',1,'su','seated-spinal-twist*1','Sit and cross one foot over the other leg.|Hug the knee and turn towards it.|Grow taller as you breathe in.','Keep the bottom leg straight.');
+x('neck','Neck Side Stretch','stretch',1,'su','neck-side-stretch*1','Stand tall.|Tip one ear towards your shoulder.|Rest your hand on your head without pulling.');
+x('triangle','Triangle Pose','stretch',1,'su','triangle-pose*1','Stand wide and reach one hand down to your shin.|Lift the other arm to the ceiling.|Keep both legs long.','Rest your hand on your thigh.');
+x('downdog','Downward Dog','stretch',1,'uw','downward-dog*1','Lift your hips up and back.|Push the floor away and lengthen your back.|Let your heels sink.','Bend your knees.');
+x('wrist','Wrist Stretch','stretch',1,'uw','kneeling-wrist-stretch*1','Kneel and put your palms on the floor.|Lean gently until your forearms stretch.|Ease off if it pinches.');
+x('corpse','Corpse Pose','rest',1,'','savasana*1','Lie on your back with arms and legs relaxed.|Close your eyes.|Let your breath slow down.');

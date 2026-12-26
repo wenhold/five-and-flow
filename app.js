@@ -30,7 +30,13 @@ const session = (d = UI.day, len = UI.len, ef = UI.effort) => buildSession(week(
 /* ---------- Page state ---------- */
 const UI = { tab: 'today', day: 0, len: S.len, effort: 'normal', q: '', zone: 'All' };
 let T = null;
-const row = (x, sub, extra = '') => `<div class="ex"><button class="open" data-a="info" data-id="${x.id}"><span class="pic">${fig(x, 1, false, true)}</span><span class="txt"><b>${esc(x.name)}</b><small>${esc(sub)}</small></span></button>${extra}</div>`;
+/* Exercise pictures: one file for each position of a move. */
+const src = (x, i) => `img/${x.pic}-${i + 1}.webp`;
+const pic = (x, i = x.n - 1, flip = false, alt = '') => `<img src="${src(x, i)}" width="440" height="440" alt="${esc(alt)}" draggable="false"${flip ? ' class="flip"' : ''}>`;
+const POS = x => x.n === 1 ? ['Hold this position'] : x.n === 2 ? ['Start', 'Finish'] : ['Start', 'Middle', 'Finish'];
+/* The large view: positions take turns, with a numbered label. */
+const reel = (x, flip) => `<div class="reel" role="img" aria-label="${esc(x.name)}: ${x.n > 1 ? x.n + ' positions shown in turn' : 'position to hold'}">${POS(x).map((t, i) => `<figure${i ? '' : ' class="on"'}>${pic(x, i, flip)}${x.n > 1 ? `<figcaption><b>${i + 1}</b>${t}</figcaption>` : ''}</figure>`).join('')}</div>`;
+const row = (x, sub, extra = '') => `<div class="ex"><button class="open" data-a="info" data-id="${x.id}"><span class="pic">${pic(x).replace('<img ', '<img loading="lazy" ')}</span><span class="txt"><b>${esc(x.name)}</b><small>${esc(sub)}</small></span></button>${extra}</div>`;
 const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${name}">${opts.map(([v, l]) => `<button data-a="${name}" data-v="${v}" aria-pressed="${v == cur}">${l}</button>`).join('')}</div>`;
 const EFF = [['easy', 'Easy'], ['normal', 'Normal'], ['intense', 'Intense']];
 const EFFTXT = { easy: 'Gentler moves, shorter work and longer rests. Good for a long day.', normal: 'Finish each turn feeling you could do 2 or 3 more good reps.', intense: 'Harder moves and shorter rests. Stop when your form slips.' };
@@ -38,22 +44,21 @@ const EFFTXT = { easy: 'Gentler moves, shorter work and longer rests. Good for a
 function draw() {
   $('#tabs').hidden = !S.ready;
   $('#tabs').innerHTML = [['today', 'Today'], ['library', 'Moves'], ['guide', 'Guide']].map(([k, l]) => `<button data-a="tab" data-v="${k}" ${UI.tab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('');
-  cancelAnimationFrame(anim);
+  clearInterval(anim);
   view.innerHTML = !S.ready || UI.tab === 'setup' ? setupView() : { today: todayView, library: libraryView, guide: guideView }[UI.tab]();
-  if ($('#star') && !calm()) animate($('#star'), session().items[0].ex);
+  if ($('#star')) animate($('#star'), session().items[0].ex);
 }
-const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 let anim = 0;
 
 function setupView() {
   const s = S, g = (name, type, opts, cur) => `<div class="chips">${opts.map(([v, l]) => `<label><input type="${type}" name="${name}" id="${name}-${v}" value="${v}" ${[].concat(cur).map(String).includes(String(v)) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
-  return `<section class="hero"><div class="row"><div class="stack"><h1>${s.ready ? 'Your settings' : 'Five workouts, one stretch'}</h1><p class="lite">${s.ready ? 'Changes apply to every workout from now on.' : 'Answer these first and the 12 weeks will be built around you. You can change them at any time.'}</p></div>${s.ready ? '' : fig(EX.ohlunge, 1, false, true)}</div></section>
+  return `<section class="hero"><div class="row"><div class="stack"><h1>${s.ready ? 'Your settings' : 'Five workouts, one stretch'}</h1><p class="lite">${s.ready ? 'Changes apply to every workout from now on.' : 'Answer these first and the 12 weeks will be built around you. You can change them at any time.'}</p></div>${s.ready ? '' : `<div class="reel one">${pic(EX.dblunge)}</div>`}</div></section>
   <form id="setup" class="band">
   <fieldset><legend>Do any of these apply to you?</legend>${g('health', 'checkbox', [['preg', 'Pregnant, or gave birth in the last 6 months'], ['heart', 'Heart condition, chest pain or fainting'], ['inj', 'Recent injury or surgery']], [])}
   <p id="healthnote" class="note" hidden>Please check with a doctor or physiotherapist before you start. This program isn't designed for these situations. Your answer here isn't saved.</p></fieldset>
   <fieldset><legend>Does anything get sore when you exercise?</legend>${g('sore', 'checkbox', [['w', 'Wrists'], ['n', 'Knees'], ['b', 'Lower back']], s.sore)}<p>Moves that load these areas will be left out. See a professional about pain that doesn't go away.</p></fieldset>
   <fieldset><legend>What push-ups can you do today?</legend>${g('push', 'radio', [['1', 'I struggle with them'], ['2', '8 or more from my knees'], ['4', 'A few full ones']], s.push)}</fieldset>
-  <fieldset><legend>What can you use?</legend>${g('gear', 'checkbox', [['d', 'Two 3 kg dumbbells'], ['k', 'Kettlebell'], ['c', 'Sofa, counter or sturdy chair']], s.gear)}</fieldset>
+  <fieldset><legend>What can you use?</legend>${g('gear', 'checkbox', [['d', 'Two 3 kg dumbbells'], ['k', 'Kettlebell'], ['c', 'Sofa, sturdy chair or low step']], s.gear)}</fieldset>
   <fieldset><legend>Are you happy to jump?</legend>${g('jumps', 'radio', [['yes', 'Yes'], ['no', 'No, keep it quiet and low impact']], s.jumps ? 'yes' : 'no')}</fieldset>
   <fieldset><legend>How long is a usual workout?</legend>${g('len', 'radio', [['10', '10 min'], ['15', '15 min'], ['20', '20 min']], s.len)}<p>You can change this before every session.</p></fieldset>
   <fieldset><legend>Which 6 days suit you?</legend>${g('days', 'checkbox', WD.map((d, i) => [i, d]), s.days)}<p id="daynote">Five workouts, then a stretch on the last day.</p></fieldset>
@@ -66,7 +71,7 @@ function todayView() {
   const plan = d === 5 ? `${t.hold} second holds` : `${t.work} s work, ${t.rest} s rest`;
   return `<section class="hero"><div class="wk"><button data-a="shift" data-v="-1" aria-label="Previous week" ${w === 1 ? 'disabled' : ''}>Back</button><span>Week ${w}${w <= 12 ? ' of 12' : ''}, ${PHASES[phaseOf(w)]}</span><button data-a="shift" data-v="1" aria-label="Next week">Next</button></div>
   <div class="days">${DAYS.map((x, i) => `<button data-a="day" data-v="${i}" aria-pressed="${i === d}" aria-label="${WD[S.days[i]]}, ${x.name}"><b>${WD[S.days[i]]}</b>${['Legs', 'Arms', 'Core', 'Back', 'Full', 'Flow'][i]}</button>`).join('')}</div>
-  <div class="row"><div id="star">${fig(s.items[0].ex, 1, false, true)}</div><div class="stack"><h1>${D.name}</h1><p class="lite">${plan}, ${moves} intervals. ${D.zones}.</p>
+  <div class="row"><div id="star">${reel(s.items[0].ex)}</div><div class="stack"><h1>${D.name}</h1><p class="lite">${plan}, ${moves} intervals. ${D.zones}.</p>
   ${seg('len', [[10, '10 min'], [15, '15 min'], [20, '20 min']], UI.len)}${seg('effort', EFF, UI.effort)}<p class="lite">${d === 5 ? { easy: 'Shorter holds.', normal: 'Ease into each stretch until you feel a gentle pull.', intense: 'Longer holds. It should never hurt.' }[UI.effort] : EFFTXT[UI.effort]}</p>
   <button class="go" data-a="start">Start, ${mmss(s.total)}</button></div></div></section>
   <section class="band">${s.parts.map(p => `<div class="part"><h2>${p.name}</h2><span>${p.rounds > 1 ? p.rounds + ' rounds' : ''}</span></div><div class="list">${p.items.map(i => row(i.ex, `${i.secs} s${i.ex.has('s') ? ' each side' : ''}${ZONE[i.ex.slot] === 'Stretch' || p.name === 'Warm-up' ? '' : ' · ' + ZONE[i.ex.slot]}`, i.key ? `<button class="icon" data-a="swap" data-id="${i.ex.id}" aria-label="Swap ${esc(i.ex.name)}">Swap</button>` : '')).join('')}</div>`).join('')}</section>`;
@@ -87,9 +92,9 @@ function guideView() {
   return `<section class="hero"><h1>How the 12 weeks work</h1><p class="lite" style="margin-top:10px">Each week asks a little more. Work gets longer, rest gets shorter, and harder moves arrive in weeks 5 and 9.</p></section><section class="band prose">
   <h2>Work and rest at normal effort</h2>${LADDER.map(([a, b, h], i) => `<div class="bar"><span>Week ${i + 1}</span><div><i style="width:${a / 65 * 100}%"></i></div><span>${a} s / ${b} s</span></div>`).join('')}
   <p style="margin-top:12px">Elbow plank holds grow from ${LADDER[0][2]} seconds in week 1 to ${LADDER[11][2]} in week 12. Work drops slightly in weeks 5 and 9 because the moves get harder. After week 12 the program carries on with the last four weeks' timings and new combinations.</p>
-  <h2>What changes and what stays</h2><p>The main squat, deadlift and row stay the same for four weeks, so you can feel yourself getting stronger. Everything else rotates, and so does the order. Push-ups follow their own five steps: counter, knees, sofa, slow lowering, full.</p>
+  <h2>What changes and what stays</h2><p>The main squat, deadlift and row stay the same for four weeks, so you can feel yourself getting stronger. Everything else rotates, and so does the order. Push-ups follow their own five steps: wall, knees, raised surface, slow lowering, full.</p>
   <h2>Which week you're on</h2><p>The week moves on by itself every Monday. If you miss a lot of a week, tap Back at the top of the Today screen to repeat it.</p>
-  <h2>Kettlebell</h2><p>It's only used for deadlifts, glute bridges and goblet squats, where strong muscles do the lifting. Lift it slowly. If it feels too heavy, tap Swap, or turn it off in settings.</p>
+  <h2>Kettlebell</h2><p>It's only used for deadlifts, hip thrusts and goblet squats, where strong muscles do the lifting. Lift it slowly. If it feels too heavy, tap Swap, or turn it off in settings.</p>
   <h2>How hard to work</h2><p>Aim to finish a turn with 2 or 3 good reps left. The dumbbells are light, so slow the lowering part and use the full time. When curls and presses feel easy even when slow, move up to 4 or 5 kg.</p>
   <h2>When to stop</h2><p>Muscle burn is fine. Stop for sharp pain, chest pain, dizziness or unusual breathlessness, and get medical help if it doesn't settle.</p>
   <h2>What the research says</h2><ul><li>Train each big muscle group at least twice a week. Around 10 sets a week builds more muscle, but less still works. Loads from 30% of your maximum upwards build similar muscle when sets are hard. ${link('https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823', 'American College of Sports Medicine, 2026')}</li>
@@ -98,35 +103,25 @@ function guideView() {
   <li>Varied workouts were more motivating in a small study of 19 trained men. ${link('https://pmc.ncbi.nlm.nih.gov/articles/PMC6934277', 'Baz-Valle, 2019')}</li>
   <li>A push-up at a raised surface or on your knees lifts about 41 to 55% of your body weight, against 64% for a full one. ${link('https://breakingmuscle.com/fitness/kinetic-analysis-of-the-push-up-which-version-is-hardest', 'Push-up force study, summary')}</li>
   <li>Training one area doesn't burn fat from that area. Core work builds the muscle. Fat loss comes from food, sleep and total activity. ${link('https://doi.org/10.5114/HM.2022.110373', 'Review of 13 studies, 2022')}</li>
-  <li>About 10 minutes of stretching a muscle per week gave the best flexibility gains. A short weekly flow gives less than that per muscle, so the cool-downs count too. ${link('https://www.sciencealert.com/improving-flexibility-is-surprisingly-easy-study-says-heres-how', 'Summary of a 189-study review')}</li></ul><p style="margin-top:20px"><button class="btn main" data-a="tab" data-v="setup">Change settings</button></p></section>`;
+  <li>About 10 minutes of stretching a muscle per week gave the best flexibility gains. A short weekly flow gives less than that per muscle, so the cool-downs count too. ${link('https://www.sciencealert.com/improving-flexibility-is-surprisingly-easy-study-says-heres-how', 'Summary of a 189-study review')}</li></ul><h2>Pictures</h2><p>${link('https://repdb.co', 'Exercise data by RepDB (repdb.co)')}. In a few pictures the person uses a gym bench. A firm sofa, a sturdy chair or the floor works too, as the steps explain.</p><p style="margin-top:20px"><button class="btn main" data-a="tab" data-v="setup">Change settings</button></p></section>`;
 }
 
 /* ---------- Exercise details ---------- */
-/* One repetition: ease out, pause briefly, ease back, pause. Moves that alternate do the other side next.
-   Cardio flows without pauses. The ponytail trails a little behind the body. */
-const ease = x => x * x * (3 - 2 * x);
-const rep = (p, flow) => flow ? (1 - Math.cos(p * 2 * Math.PI)) / 2 : p < .42 ? ease(p / .42) : p < .5 ? 1 : p < .92 ? ease((.92 - p) / .42) : 0;
+/* Show the next position every second and a half, faster for cardio. */
 function animate(host, ex) {
-  cancelAnimationFrame(anim); const g = host.querySelector('.mv'); if (!g) return;
-  const cardio = ex.slot === 'cardio', soft = ex.has('h') || ['stretch', 'rest'].includes(ex.slot), span = ex.has('h') ? 4000 : soft ? 7000 : cardio ? 1300 : 3400, swing = cardio ? 12 : soft ? 2 : 6;
-  let was = performance.now(), at = 0;
-  const f = now => {
-    if (!g.isConnected) return;
-    if (!(T && !T.run && !T.over)) at += (now - was) / span; was = now;
-    const p = at % 1; g.innerHTML = figInner(ex, rep(p, cardio || soft), Math.floor(at) % 2 === 1, Math.sin(p * 2 * Math.PI - .7) * swing); anim = requestAnimationFrame(f);
-  };
-  anim = requestAnimationFrame(f);
+  clearInterval(anim); const f = [...host.querySelectorAll('.reel figure')]; if (f.length < 2) return;
+  let i = 0; anim = setInterval(() => {
+    if (!f[0].isConnected) return clearInterval(anim); if (T && !T.run && !T.over) return;
+    f[i].className = ''; i = (i + 1) % f.length; f[i].className = 'on';
+  }, ex.slot === 'cardio' ? 900 : 1600);
 }
-/* The numbered positions: start and end of a move, or the one position of a hold. */
-const spots = (ex, flip) => {
-  const list = ex.has('h') ? [[1, 'Hold this position']] : [[0, 'Start'], [1, 'Finish']], tall = frame(ex).stand || /[WVC]/.test(ex.flags);
-  return `<div class="spots${list.length > 1 ? tall ? ' beside' : ' stacked' : ''}">${list.map(([k, t], i) => `<figure>${fig(ex, k, flip, true).replace('<svg ', '<svg preserveAspectRatio="xMidYMax meet" ')}<figcaption>${list.length > 1 ? `<b>${i + 1}</b>` : ''}${t}</figcaption></figure>`).join('')}</div>`;
-};
+/* All positions next to each other. */
+const spots = (ex, flip) => `<div class="spots n${ex.n}">${POS(ex).map((t, i) => `<figure>${pic(ex, i, flip, `${ex.name}, ${t.toLowerCase()}`)}<figcaption>${ex.n > 1 ? `<b>${i + 1}</b>` : ''}${t}</figcaption></figure>`).join('')}</div>`;
 function info(id) {
   const e = EX[id], hid = S.hide.includes(id);
-  sheet.innerHTML = `<div class="stack">${fig(e, 1, false, true)}<h2>${esc(e.name)}</h2>${e.has('h') ? '' : spots(e)}<ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${e.easier ? `<p class="note"><b>Easier:</b> ${esc(e.easier)}</p>` : ''}
+  sheet.innerHTML = `<div class="stack"><h2>${esc(e.name)}</h2>${spots(e)}<ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${e.easier ? `<p class="note"><b>Easier:</b> ${esc(e.easier)}</p>` : ''}
   <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.name + ' exercise how to')}" target="_blank" rel="noopener">Find a video of this move on YouTube</a><div class="btns"><button class="btn main" data-a="close">Close</button>${e.slot === 'rest' ? '' : `<button class="btn" data-a="hide" data-id="${id}">${hid ? 'Use this move again' : 'Hide from my sessions'}</button>`}</div></div>`;
-  if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; animate(sheet, e);
+  if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
 }
 function toast(m) { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 3200); }
 
@@ -147,17 +142,18 @@ const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n
 const upcoming = i => T.steps.slice(i + 1).find(x => x.kind === 'work');
 function show() {
   const x = T.steps[T.i], work = x.kind === 'work', n = work ? x : upcoming(T.i), ex = n.ex, after = work ? upcoming(T.i) : null;
-  const at = T.steps.slice(0, T.i + 1).filter(y => y.kind === 'work').length + (work ? 0 : 1), label = work ? (ex.has('h') ? 'Hold' : ['warm', 'stretch', 'rest'].includes(ex.slot) ? 'Move' : 'Work') : x.kind === 'ready' ? 'Get ready' : x.sw ? 'Switch sides' : 'Rest';
+  const at = T.steps.slice(0, T.i + 1).filter(y => y.kind === 'work').length + (work ? 0 : 1), label = work ? (ex.n === 1 && ex.slot !== 'cardio' ? 'Hold' : ex.slot === 'warm' ? 'Move' : 'Work') : x.kind === 'ready' ? 'Get ready' : x.sw ? 'Switch sides' : 'Rest';
   player.className = work ? '' : 'rest';
   player.innerHTML = `<div class="top"><button class="btn" data-a="quit">End</button><div><b id="tot" role="timer" aria-label="Total time left"></b><span>total left</span></div><span>${at} of ${T.count}</span></div>
   <div class="track"><i id="trk"></i></div>
   <div class="nm"><h2>${work ? '' : 'Next: '}${esc(ex.name)}</h2><p><b>${label}</b>${n.side ? `<span>${n.side} side</span>` : ''}</p></div>
-  <div class="stage">${work ? fig(ex, 1, n.side === 'Right', true) : spots(ex, n.side === 'Right')}<b id="cd" aria-hidden="true"></b></div>
+  <div class="stage">${work ? reel(ex, n.side === 'Right') : spots(ex, n.side === 'Right')}<b id="cd" aria-hidden="true"></b></div>
   <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle id="arc" cx="60" cy="60" r="54" stroke-dasharray="${RING.toFixed(1)}"/></svg><b id="clk" role="timer" aria-label="Seconds left"></b></div>
   <p class="cue" id="cue"></p>
   <div class="ctl"><button data-a="back" aria-label="Back">${icon('back')}</button><button class="p" data-a="pause" aria-label="${T.run ? 'Pause' : 'Resume'}">${icon(T.run ? 'pause' : 'play')}</button><button data-a="skip" aria-label="Skip">${icon('skip')}</button></div>
   <p class="next">${esc(x.kind === 'ready' ? n.part : x.part)}${x.rounds > 1 ? `, round ${x.round} of ${x.rounds}` : ''}. ${work ? after ? 'Next: ' + esc(after.ex.name) + (after.side ? ', ' + after.side.toLowerCase() : '') : 'Last one' : `${n.secs} seconds coming up`}</p>`;
-  if (work) animate(player, ex); else cancelAnimationFrame(anim);
+  if (work) animate(player, ex); else clearInterval(anim);
+  if (after) for (let i = 0; i < after.ex.n; i++) new Image().src = src(after.ex, i);
   paint();
   if (work) beep(1040, .4); if (x.kind === 'ready' || (x.kind === 'rest' && !x.sw)) say((x.kind === 'ready' ? 'Get ready. ' : 'Rest. Next, ') + ex.name + (n.side ? ', ' + n.side + ' side' : '')); else if (x.sw) say('Switch sides'); else if (T.i && T.steps[T.i - 1].kind === 'work') say(ex.name + (x.side ? ', ' + x.side + ' side' : ''));
 }
@@ -180,9 +176,9 @@ function tick() {
 function go(n) { if (n < 0 && T.steps[T.i].secs - T.left > 3) n = 0; T.i = Math.max(0, T.i + n); if (T.i >= T.steps.length) return finish(); T.left = T.steps[T.i].secs; show(); }
 function finish() {
   clearInterval(loop); T.run = false; T.over = true; wake(false); beep(1320, .5); say('Well done. Workout complete.');
-  player.className = ''; player.innerHTML = `<div class="done">${fig(EX.lowjack, 1, false, true)}<h1>Workout complete</h1><p>${DAYS[T.s.day].name}, ${T.s.len} minutes.</p><button class="go" data-a="quit">Done</button></div>`; animate(player, EX.lowjack);
+  player.className = ''; player.innerHTML = `<div class="done">${`<div class="reel one">${pic(EX.jacks)}</div>`}<h1>Workout complete</h1><p>${DAYS[T.s.day].name}, ${T.s.len} minutes.</p><button class="go" data-a="quit">Done</button></div>`; clearInterval(anim);
 }
-function closePlayer() { clearInterval(loop); cancelAnimationFrame(anim); wake(false); try { speechSynthesis.cancel(); } catch (e) {} T = null; player.hidden = true; document.body.style.overflow = ''; draw(); scrollTo(0, 0); }
+function closePlayer() { clearInterval(loop); clearInterval(anim); wake(false); try { speechSynthesis.cancel(); } catch (e) {} T = null; player.hidden = true; document.body.style.overflow = ''; draw(); scrollTo(0, 0); }
 const pause = on => { if (!T || T.over) return; T.run = !on; T.at = performance.now(); wake(!on); const b = player.querySelector('[data-a=pause]'); if (b) { b.innerHTML = icon(on ? 'play' : 'pause'); b.setAttribute('aria-label', on ? 'Resume' : 'Pause'); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden && T && T.run) pause(true); });
 
@@ -196,7 +192,6 @@ const act = {
   pause: () => pause(T.run), skip: () => go(1), back: () => go(-1), quit: closePlayer
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](b.dataset.v, b.dataset.id); else if (e.target === sheet) sheet.close(); });
-sheet.addEventListener('close', () => cancelAnimationFrame(anim));
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'find') UI.q = t.value; else if (t.name === 'zone') UI.zone = t.value; else { if (t.name === 'health') $('#healthnote').hidden = !document.querySelector('[name=health]:checked'); return; } $('#found').innerHTML = found(); });
 document.addEventListener('submit', e => {
   e.preventDefault();

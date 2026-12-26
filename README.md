@@ -6,7 +6,7 @@ A phone-friendly home workout app: five full-body workouts and one stretch sessi
 
 Open `index.html` in a browser, or serve the folder (`python3 -m http.server`). Only the setup answers are remembered, in that browser. Workouts are not tracked.
 
-No personal details are stored in this repository. 
+No personal details are stored in this repository.
 
 ## How sessions are built
 
@@ -16,15 +16,24 @@ No personal details are stored in this repository.
 | Effort | Easy, Normal or Intense changes the moves, work, rest and hold times |
 | Week | 30 s work / 25 s rest in week 1, up to 50 s / 15 s in week 12. Harder moves arrive in weeks 5 and 9 |
 
-The main squat, deadlift and row stay for four weeks. Other moves rotate. The kettlebell is only used for deadlifts, glute bridges and goblet squats. Push-ups climb five steps: counter, knees, sofa, slow lowering, full.
+The main squat, deadlift and row stay for four weeks. Other moves rotate. The kettlebell is only used for deadlifts, hip thrusts and goblet squats. Push-ups climb five steps: wall, knees, raised surface, slow lowering, full.
 
 ## Files
 
-- `exercises.js`: 198 moves with instructions, levels, equipment and poses
-- `figures.js`: draws the illustrated woman from those poses (side and front views) and works out every position in between
+- `exercises.js`: 223 moves with instructions, levels, equipment and picture names
+- `img/`: the pictures, one for each position of a move
+- `tools/pictures.py`: rebuilds `img/` from a clone of the RepDB repository
 - `plan.js`: weekly structure, progression and session timing
 - `app.js`, `styles.css`, `index.html`: the interface and HIIT timer
-- `test.js`: run `node test.js` to check 5,400 combinations of week, day, length, effort and settings
+- `test.js`: run `node test.js` to check 6,480 combinations of week, day, length, effort and settings
+
+## Run it as a website with GitHub Pages
+
+In the repository's Settings, open Pages, choose "Deploy from a branch", then `main` and `/ (root)`. On a free GitHub account the repository has to be public first.
+
+## Pictures
+
+[Exercise data by RepDB (repdb.co)](https://repdb.co), free tier. The pictures are free to use inside an app with this credit. They may not be republished as a dataset or used as input for generative AI. See the [RepDB licence](https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md).
 
 ## Safety
 

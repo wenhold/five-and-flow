@@ -1,9 +1,9 @@
 /* node test.js: checks every session the app can build. */
 const fs = require('fs'), vm = require('vm'), c = { console }; vm.createContext(c);
-vm.runInContext(['exercises.js', 'figures.js', 'plan.js'].map(f => fs.readFileSync(__dirname + '/' + f, 'utf8')).join('\n') + ';Object.assign(this,{EX,DAYS,ZONE,buildSession,allowed,fig,figInner,timing,swapFor})', c);
-const { EX, DAYS, ZONE, buildSession, allowed, fig, figInner } = c, base = { hide: [], gear: ['d', 'k', 'c'], sore: [], jumps: true, push: 1 };
+vm.runInContext(['exercises.js', 'plan.js'].map(f => fs.readFileSync(__dirname + '/' + f, 'utf8')).join('\n') + ';Object.assign(this,{EX,DAYS,ZONE,buildSession,allowed,timing,swapFor})', c);
+const { EX, DAYS, ZONE, buildSession, allowed } = c, base = { hide: [], gear: ['d', 'k', 'c'], sore: [], jumps: true, push: 1 };
 let n = 0, bad = 0; const fail = m => { if (bad++ < 25) console.log('FAIL', m); };
-const profiles = { base, bare: { ...base, gear: [] }, sore: { ...base, sore: ['w', 'n', 'b'], jumps: false }, bareSore: { hide: [], gear: [], sore: ['w', 'n', 'b'], jumps: false, push: 1 }, strong: { ...base, push: 4 } };
+const profiles = { base, bare: { ...base, gear: [] }, sore: { ...base, sore: ['w', 'n', 'b'], jumps: false }, bareSore: { hide: [], gear: [], sore: ['w', 'n', 'b'], jumps: false, push: 1 }, strong: { ...base, push: 4 }, noSofa: { ...base, gear: ['d', 'k'] } };
 let lo = 9e9, hi = -9e9;
 for (const [pn, p] of Object.entries(profiles)) for (let w = 1; w <= 20; w++) for (let d = 0; d < 6; d++) for (const len of [10, 15, 20]) for (const ef of ['easy', 'normal', 'intense']) {
   const s = buildSession(w, d, len, ef, p), id = [pn, w, d, len, ef].join('/'); n++;
@@ -16,7 +16,9 @@ for (const [pn, p] of Object.entries(profiles)) for (let w = 1; w <= 20; w++) fo
   if (ef === 'easy' && s.items.some(i => i.ex.has('j'))) fail(id + ' jump on easy');
 }
 console.log(`${n} sessions, ${bad} failures, length off by ${lo} to ${hi} s`);
-for (const e of Object.values(EX)) if (/NaN|undefined/.test(fig(e, 0) + fig(e, .5) + fig(e, 1) + figInner(e, .5, true))) console.log('FIG', e.id);
+const need = new Set(); for (const e of Object.values(EX)) for (let i = 1; i <= e.n; i++) { need.add(`${e.pic}-${i}.webp`); if (!fs.existsSync(`${__dirname}/img/${e.pic}-${i}.webp`)) fail('no picture for ' + e.id); }
+for (const f of fs.readdirSync(__dirname + '/img')) if (!need.has(f)) fail('unused picture ' + f);
+console.log(Object.keys(EX).length, 'moves,', need.size, 'pictures');
 for (const len of [10, 15, 20]) { console.log('len', len);
   let prev = null, rep = []; for (let w = 1; w <= 12; w++) { const z = {}, ids = new Set(); for (let d = 0; d < 5; d++) { const s = buildSession(w, d, len, 'normal', base); s.steps.forEach((x, i) => { if (x.kind === 'work' && x.round && x.side !== 'Right') z[ZONE[x.ex.slot]] = (z[ZONE[x.ex.slot]] || 0) + 1; }); s.items.forEach(i => ids.add(i.ex.id)); }
     if (prev) rep.push(Math.round(100 * [...ids].filter(i => prev.has(i)).length / ids.size)); prev = ids; if ([1, 6, 12].includes(w)) console.log(' week', w, JSON.stringify(z), ids.size, 'moves'); }
