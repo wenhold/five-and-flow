@@ -47,7 +47,7 @@ let anim = 0;
 
 function setupView() {
   const s = S, g = (name, type, opts, cur) => `<div class="chips">${opts.map(([v, l]) => `<label><input type="${type}" name="${name}" id="${name}-${v}" value="${v}" ${[].concat(cur).map(String).includes(String(v)) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
-  return `<section class="hero"><div class="row"><div class="stack"><h1>${s.ready ? 'Your settings' : 'Five workouts, one stretch'}</h1><p class="lite">${s.ready ? 'Changes apply to every workout from now on.' : 'Answer these first and the 12 weeks will be built around you. You can change them at any time.'}</p></div>${s.ready ? '' : fig(EX.ohlunge, 1)}</div></section>
+  return `<section class="hero"><div class="row"><div class="stack"><h1>${s.ready ? 'Your settings' : 'Five workouts, one stretch'}</h1><p class="lite">${s.ready ? 'Changes apply to every workout from now on.' : 'Answer these first and the 12 weeks will be built around you. You can change them at any time.'}</p></div>${s.ready ? '' : fig(EX.ohlunge, 1, false, true)}</div></section>
   <form id="setup" class="band">
   <fieldset><legend>Do any of these apply to you?</legend>${g('health', 'checkbox', [['preg', 'Pregnant, or gave birth in the last 6 months'], ['heart', 'Heart condition, chest pain or fainting'], ['inj', 'Recent injury or surgery']], [])}
   <p id="healthnote" class="note" hidden>Please check with a doctor or physiotherapist before you start. This program isn't designed for these situations. Your answer here isn't saved.</p></fieldset>
@@ -66,7 +66,7 @@ function todayView() {
   const plan = d === 5 ? `${t.hold} second holds` : `${t.work} s work, ${t.rest} s rest`;
   return `<section class="hero"><div class="wk"><button data-a="shift" data-v="-1" aria-label="Previous week" ${w === 1 ? 'disabled' : ''}>Back</button><span>Week ${w}${w <= 12 ? ' of 12' : ''}, ${PHASES[phaseOf(w)]}</span><button data-a="shift" data-v="1" aria-label="Next week">Next</button></div>
   <div class="days">${DAYS.map((x, i) => `<button data-a="day" data-v="${i}" aria-pressed="${i === d}" aria-label="${WD[S.days[i]]}, ${x.name}"><b>${WD[S.days[i]]}</b>${['Legs', 'Arms', 'Core', 'Back', 'Full', 'Flow'][i]}</button>`).join('')}</div>
-  <div class="row"><div id="star">${fig(s.items[0].ex, 1)}</div><div class="stack"><h1>${D.name}</h1><p class="lite">${plan}, ${moves} intervals. ${D.zones}.</p>
+  <div class="row"><div id="star">${fig(s.items[0].ex, 1, false, true)}</div><div class="stack"><h1>${D.name}</h1><p class="lite">${plan}, ${moves} intervals. ${D.zones}.</p>
   ${seg('len', [[10, '10 min'], [15, '15 min'], [20, '20 min']], UI.len)}${seg('effort', EFF, UI.effort)}<p class="lite">${d === 5 ? { easy: 'Shorter holds.', normal: 'Ease into each stretch until you feel a gentle pull.', intense: 'Longer holds. It should never hurt.' }[UI.effort] : EFFTXT[UI.effort]}</p>
   <button class="go" data-a="start">Start, ${mmss(s.total)}</button></div></div></section>
   <section class="band">${s.parts.map(p => `<div class="part"><h2>${p.name}</h2><span>${p.rounds > 1 ? p.rounds + ' rounds' : ''}</span></div><div class="list">${p.items.map(i => row(i.ex, `${i.secs} s${i.ex.has('s') ? ' each side' : ''}${ZONE[i.ex.slot] === 'Stretch' || p.name === 'Warm-up' ? '' : ' · ' + ZONE[i.ex.slot]}`, i.key ? `<button class="icon" data-a="swap" data-id="${i.ex.id}" aria-label="Swap ${esc(i.ex.name)}">Swap</button>` : '')).join('')}</div>`).join('')}</section>`;
@@ -102,14 +102,24 @@ function guideView() {
 }
 
 /* ---------- Exercise details ---------- */
-function animate(host, ex, flip) {
+/* One repetition: ease out, pause briefly, ease back, pause. Moves that alternate do the other side next.
+   Cardio flows without pauses. The ponytail trails a little behind the body. */
+const ease = x => x * x * (3 - 2 * x);
+const rep = (p, flow) => flow ? (1 - Math.cos(p * 2 * Math.PI)) / 2 : p < .42 ? ease(p / .42) : p < .5 ? 1 : p < .92 ? ease((.92 - p) / .42) : 0;
+function animate(host, ex) {
   cancelAnimationFrame(anim); const g = host.querySelector('.mv'); if (!g) return;
-  const t0 = performance.now(), span = ex.has('h') ? 4000 : ['stretch', 'rest'].includes(ex.slot) ? 7000 : ex.slot === 'cardio' ? 1300 : 3200;
-  const f = now => { if (!g.isConnected) return; g.innerHTML = figInner(ex, (1 - Math.cos((now - t0) / span * 2 * Math.PI)) / 2); anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f);
+  const cardio = ex.slot === 'cardio', soft = ex.has('h') || ['stretch', 'rest'].includes(ex.slot), span = ex.has('h') ? 4000 : soft ? 7000 : cardio ? 1300 : 3400, swing = cardio ? 12 : soft ? 2 : 6;
+  let was = performance.now(), at = 0;
+  const f = now => {
+    if (!g.isConnected) return;
+    if (!(T && !T.run && !T.over)) at += (now - was) / span; was = now;
+    const p = at % 1; g.innerHTML = figInner(ex, rep(p, cardio || soft), Math.floor(at) % 2 === 1, Math.sin(p * 2 * Math.PI - .7) * swing); anim = requestAnimationFrame(f);
+  };
+  anim = requestAnimationFrame(f);
 }
 function info(id) {
   const e = EX[id], hid = S.hide.includes(id);
-  sheet.innerHTML = `<div class="stack">${fig(e, 1)}<h2>${esc(e.name)}</h2><ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${e.easier ? `<p class="note"><b>Easier:</b> ${esc(e.easier)}</p>` : ''}
+  sheet.innerHTML = `<div class="stack">${fig(e, 1, false, true)}<h2>${esc(e.name)}</h2><ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${e.easier ? `<p class="note"><b>Easier:</b> ${esc(e.easier)}</p>` : ''}
   <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.name + ' exercise how to')}" target="_blank" rel="noopener">Find a video of this move on YouTube</a><div class="btns"><button class="btn main" data-a="close">Close</button>${e.slot === 'rest' ? '' : `<button class="btn" data-a="hide" data-id="${id}">${hid ? 'Use this move again' : 'Hide from my sessions'}</button>`}</div></div>`;
   if (!sheet.open) sheet.showModal(); animate(sheet, e);
 }
@@ -127,24 +137,30 @@ function start() {
   try { audio = audio || new (self.AudioContext || self.webkitAudioContext)(); audio.resume(); } catch (e) {}
   player.hidden = false; document.body.style.overflow = 'hidden'; wake(true); show(); tick();
 }
+const ICON = { back: 'M7 5h3v14H7zM20 5v14L10.500 12z', pause: 'M6.500 5H10v14H6.500zM14 5h3.500v14H14z', play: 'M7 4.500v15L19.500 12z', skip: 'M14 5h3v14h-3zM4 5v14l9.500-7z' };
+const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`, RING = 2 * Math.PI * 54;
 const upcoming = i => T.steps.slice(i + 1).find(x => x.kind === 'work');
 function show() {
   const x = T.steps[T.i], work = x.kind === 'work', n = work ? x : upcoming(T.i), ex = n.ex, after = work ? upcoming(T.i) : null;
   const at = T.steps.slice(0, T.i + 1).filter(y => y.kind === 'work').length + (work ? 0 : 1), label = work ? (ex.has('h') ? 'Hold' : ['warm', 'stretch', 'rest'].includes(ex.slot) ? 'Move' : 'Work') : x.kind === 'ready' ? 'Get ready' : x.sw ? 'Switch sides' : 'Rest';
   player.className = work ? '' : 'rest';
-  player.innerHTML = `<div class="top"><button class="btn" data-a="quit">End</button><span>${esc(x.kind === 'ready' ? n.part : x.part)}${x.rounds > 1 ? `, round ${x.round} of ${x.rounds}` : ''}</span><span>${at} of ${T.count}</span></div>
+  player.innerHTML = `<div class="top"><button class="btn" data-a="quit">End</button><div><b id="tot" role="timer" aria-label="Total time left"></b><span>total left</span></div><span>${at} of ${T.count}</span></div>
   <div class="track"><i id="trk"></i></div>
-  <div class="stage">${fig(ex, 1, n.side === 'Right')}<b id="cd" aria-hidden="true"></b></div>
-  <div class="nm"><h2>${work ? '' : 'Next: '}${esc(ex.name)}</h2><p>${n.side ? n.side + ' side' : ''}</p></div>
-  <div class="clocks"><div class="main"><span>${label}</span><b id="clk" role="timer"></b></div><div><span>Total left</span><b id="tot"></b></div></div><div class="track thick"><i id="mv"></i></div>
-  <p class="cue" id="cue"></p><div class="ctl"><button data-a="back">Back</button><button class="p" data-a="pause">${T.run ? 'Pause' : 'Resume'}</button><button data-a="skip">Skip</button></div><p class="next">${work ? after ? 'Next: ' + esc(after.ex.name) + (after.side ? ', ' + after.side.toLowerCase() : '') : 'Last one' : `${n.secs} seconds coming up`}</p>`;
+  <div class="nm"><h2>${work ? '' : 'Next: '}${esc(ex.name)}</h2><p><b>${label}</b>${n.side ? `<span>${n.side} side</span>` : ''}</p></div>
+  <div class="stage">${fig(ex, 1, n.side === 'Right', true)}<b id="cd" aria-hidden="true"></b></div>
+  <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle id="arc" cx="60" cy="60" r="54" stroke-dasharray="${RING.toFixed(1)}"/></svg><b id="clk" role="timer" aria-label="Seconds left"></b></div>
+  <p class="cue" id="cue"></p>
+  <div class="ctl"><button data-a="back" aria-label="Back">${icon('back')}</button><button class="p" data-a="pause" aria-label="${T.run ? 'Pause' : 'Resume'}">${icon(T.run ? 'pause' : 'play')}</button><button data-a="skip" aria-label="Skip">${icon('skip')}</button></div>
+  <p class="next">${esc(x.kind === 'ready' ? n.part : x.part)}${x.rounds > 1 ? `, round ${x.round} of ${x.rounds}` : ''}. ${work ? after ? 'Next: ' + esc(after.ex.name) + (after.side ? ', ' + after.side.toLowerCase() : '') : 'Last one' : `${n.secs} seconds coming up`}</p>`;
   animate(player, ex); paint();
   if (work) beep(1040, .4); if (x.kind === 'ready' || (x.kind === 'rest' && !x.sw)) say((x.kind === 'ready' ? 'Get ready. ' : 'Rest. Next, ') + ex.name + (n.side ? ', ' + n.side + ' side' : '')); else if (x.sw) say('Switch sides'); else if (T.i && T.steps[T.i - 1].kind === 'work') say(ex.name + (x.side ? ', ' + x.side + ' side' : ''));
 }
 function paint() {
   const x = T.steps[T.i], n = x.kind === 'work' ? x : upcoming(T.i), before = T.steps.slice(0, T.i).reduce((a, s) => a + s.secs, 0), gone = before + x.secs - T.left, sec = Math.ceil(T.left);
-  $('#clk').textContent = mmss(sec); $('#tot').textContent = mmss(Math.max(0, T.whole - before - x.secs + sec)); $('#trk').style.width = gone / T.whole * 100 + '%'; $('#mv').style.width = T.left / x.secs * 100 + '%';
-  const cd = $('#cd'), c = sec <= 3 && sec > 0 ? String(sec) : ''; if (cd.textContent !== c) { cd.textContent = c; cd.className = ''; void cd.offsetWidth; if (c) cd.className = 'pop'; }
+  $('#clk').textContent = sec; $('#arc').style.strokeDashoffset = RING * (1 - T.left / x.secs); $('#tot').textContent = mmss(Math.max(0, T.whole - before - x.secs + sec)); $('#trk').style.width = gone / T.whole * 100 + '%';
+  /* Last three seconds: large over the figure while waiting, on the ring while working so the move stays visible. */
+  const cd = x.kind === 'work' ? $('#clk') : $('#cd'), c = sec <= 3 && sec > 0 ? String(sec) : '';
+  if (cd.dataset.n !== c) { cd.dataset.n = c; if (cd.id === 'cd') cd.textContent = c; cd.className = ''; void cd.offsetWidth; if (c) cd.className = 'pop'; }
   const cues = n.ex.steps, cue = cues[x.kind === 'work' ? Math.min(cues.length - 1, Math.floor((x.secs - T.left) / x.secs * cues.length)) : 0]; if ($('#cue').textContent !== cue) $('#cue').textContent = cue;
 }
 let loop = 0;
@@ -158,10 +174,10 @@ function tick() {
 function go(n) { if (n < 0 && T.steps[T.i].secs - T.left > 3) n = 0; T.i = Math.max(0, T.i + n); if (T.i >= T.steps.length) return finish(); T.left = T.steps[T.i].secs; show(); }
 function finish() {
   clearInterval(loop); T.run = false; T.over = true; wake(false); beep(1320, .5); say('Well done. Workout complete.');
-  player.className = ''; player.innerHTML = `<div class="done">${fig(EX.lowjack, 1)}<h1>Workout complete</h1><p>${DAYS[T.s.day].name}, ${T.s.len} minutes.</p><button class="go" data-a="quit">Done</button></div>`; animate(player, EX.lowjack);
+  player.className = ''; player.innerHTML = `<div class="done">${fig(EX.lowjack, 1, false, true)}<h1>Workout complete</h1><p>${DAYS[T.s.day].name}, ${T.s.len} minutes.</p><button class="go" data-a="quit">Done</button></div>`; animate(player, EX.lowjack);
 }
 function closePlayer() { clearInterval(loop); cancelAnimationFrame(anim); wake(false); try { speechSynthesis.cancel(); } catch (e) {} T = null; player.hidden = true; document.body.style.overflow = ''; draw(); scrollTo(0, 0); }
-const pause = on => { if (!T || T.over) return; T.run = !on; T.at = performance.now(); wake(!on); const b = player.querySelector('[data-a=pause]'); if (b) b.textContent = on ? 'Resume' : 'Pause'; };
+const pause = on => { if (!T || T.over) return; T.run = !on; T.at = performance.now(); wake(!on); const b = player.querySelector('[data-a=pause]'); if (b) { b.innerHTML = icon(on ? 'play' : 'pause'); b.setAttribute('aria-label', on ? 'Resume' : 'Pause'); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden && T && T.run) pause(true); });
 
 /* ---------- Actions ---------- */

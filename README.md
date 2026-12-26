@@ -21,7 +21,7 @@ The main squat, deadlift and row stay for four weeks. Other moves rotate. The ke
 ## Files
 
 - `exercises.js`: 198 moves with instructions, levels, equipment and poses
-- `figures.js`: draws and animates the figures from those poses
+- `figures.js`: draws an illustrated woman from those poses and moves her between them (turns joints the short way, keeps hands on the floor, alternates sides)
 - `plan.js`: weekly structure, progression and session timing
 - `app.js`, `styles.css`, `index.html`: the interface and HIIT timer
 - `test.js`: run `node test.js` to check 5,400 combinations of week, day, length, effort and settings
