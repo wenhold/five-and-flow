@@ -45,8 +45,8 @@ async function push() {
     store = db.doc('data/users/' + id + '/app');
     store.onSnapshot(snap => {
       if (snap.metadata && snap.metadata.fromCache) return;
-      const first = !cloud; cloud = true;
-      if (snap.exists) { const m = merge(S, clean(snap.data())), a = JSON.stringify(m), changed = a !== JSON.stringify(S); S = m; saveLocal(); if (changed && player.hidden && !sheet.open && !$('#setup')) draw(); }
+      const first = !cloud, wasNew = !S.set.ready; cloud = true;
+      if (snap.exists) { const m = merge(S, clean(snap.data())), a = JSON.stringify(m), changed = a !== JSON.stringify(S); S = m; saveLocal(); if (wasNew && S.set.ready) { UI.len = S.set.len; UI.day = nextDay(); if (sheet.open) sheet.close(); draw(); } else if (changed && player.hidden && !sheet.open && !$('#setup') && !(document.activeElement && document.activeElement.closest('#check'))) draw(); }
       if (first && (!snap.exists || JSON.stringify(clean(snap.data())) !== JSON.stringify(S)) && (S.set.ready || Object.keys(S.log).length)) push();
     }, () => { cloud = false; });
   } catch (e) {}
