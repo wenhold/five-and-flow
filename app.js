@@ -31,7 +31,7 @@ const session = (d = UI.day, len = UI.len, ef = UI.effort) => buildSession(week(
 const UI = { tab: 'today', day: 0, len: S.len, effort: 'normal', q: '', zone: 'All' };
 let T = null;
 /* Exercise pictures: one file for each position of a move. */
-const src = (x, i) => `img/${x.pic}-${i + 1}.webp`;
+const src = (x, i) => { const f = `${x.pic}-${i + 1}`; return typeof PICS === 'object' ? PICS[f] : `img/${f}.webp`; };
 const pic = (x, i = x.n - 1, flip = false, alt = '') => `<img src="${src(x, i)}" width="440" height="440" alt="${esc(alt)}" draggable="false"${flip ? ' class="flip"' : ''}>`;
 const POS = x => x.n === 1 ? ['Hold this position'] : x.n === 2 ? ['Start', 'Finish'] : ['Start', 'Middle', 'Finish'];
 /* The large view: positions take turns, with a numbered label. */
