@@ -12,7 +12,7 @@ const x = (id, name, slot, level, flags, a, b, steps, easier = '') =>
 /* Reused poses */
 const STAND = '0;178,176;182,184;178,180;182,180@f', FSTAND = '0;170,175;190,185;172,178;188,182@b';
 const PLANK = '69;180,180;;249,249;@h', KPLANK = '56;180,180;;236,300;@h', EPLANK = '80;180,90;;260,260;@h';
-const QUAD = '76;180,180;;180,270;@h', BEAR = '86;180,180;;160,245;@h', DOG = '130;130,130;;214,214;@h';
+const QUAD = '76;180,180;;180,270;@h', BEAR = '86;180,180;;140,250;@h', DOG = '130;130,130;;214,214;@h';
 const LIE = '270;90,90;;90,90;@b', LIEBENT = '270;90,90;;40,140;@f', PRONE = '90;90,90;;270,270;@b';
 const BRIDGE = '232;90,90;;80,186;@f', DEADBUG = '270;0,0;;0,90;@b', TALLKNEE = '0;178,176;;180,270;@k';
 const RPLANK = '292;180,180;;112,112;@h', TABLE = '284;180,180;;90,180;@h', LUNGE = '4;178,176;;94,182;190,262@f';
@@ -69,7 +69,7 @@ x('abduct','Side Lying Abduction','sidehip',1,'Ls','270;300,240;90,90;90,90;90,9
 x('adduct','Adductor Lifts','sidehip',1,'Ls','270;300,240;90,90;60,150;90,90@b','270;300,240;90,90;60,150;74,74@b','Lie on your side with the top foot in front.|Lift the straight bottom leg.|Pause, then lower with control.','Make the lift smaller.');
 x('rainbow','Rainbow Leg Lifts','sidehip',1,'Lsw','76;180,180;;250,250;180,270@h','76;180,180;;282,282;180,270@h','Start on hands and knees with one leg long.|Sweep the foot up and over in an arc.|Tap down on each side and keep your hips still.','Rest on your forearms.');
 x('hydrant','Fire Hydrants','sidehip',1,'sw',QUAD,'76;180,180;;150,250;180,270@h','Start on hands and knees.|Lift one bent knee out to the side.|Keep your weight even and lower slowly.','Rest on your forearms.');
-x('donkey','Bear Donkey Kicks','sidehip',2,'Lw',BEAR,'84;180,180;;275,350;160,245@h','Hover your knees just off the mat.|Kick one bent leg up and back.|Return to the hover and swap.','Keep your knees on the mat.');
+x('donkey','Bear Donkey Kicks','sidehip',2,'Lw',BEAR,'84;180,180;;275,350;140,250@h','Hover your knees just off the mat.|Kick one bent leg up and back.|Return to the hover and swap.','Keep your knees on the mat.');
 x('clam','Side Plank Clamshells','sidehip',2,'Ls','288;180,90;60,60;105,266;105,266@h','288;180,90;60,60;66,205;105,266@h','Rest on your elbow and bottom knee with hips lifted.|Open the top knee like a shell.|Close it slowly without dropping your hips.','Keep your hips on the mat.');
 x('kbstep','Lateral Leg Raise Squat','sidehip',2,'Fn','0;140,240;220,120;118,180;242,180@b','0;140,240;220,120;135,135;184,180@b','Sit into a squat.|As you stand, lift one leg out to the side.|Lower it into the next squat and swap.','Tap the toe down instead of lifting.');
 x('star','Star Plank','sidehip',3,'Lshw','291;180,180;0,0;80,80;111,111@h','291;180,180;0,0;72,72;111,111@h','Set a side plank on your hand or elbow.|Lift the top arm and leg.|Hold a straight line and keep breathing.','Rest your bottom knee on the mat.');
@@ -187,8 +187,8 @@ x('speed','Speedskaters','cardio',1,'LF','35;160,170;250,270;140,190;205,215@b',
 x('inch','Inchworms','cardio',1,'Lw','118;160,165;;200,192;@f',PLANK.replace('@h','@f'),'Fold forward and walk your hands out to a plank.|Pause for one breath.|Walk your hands back and stand tall.','Bend your knees.');
 x('highland','Highland Jacks','cardio',2,'LF','0;95,95;265,265;178,180;182,180@b','0;95,95;265,265;150,165;210,195@b','Hold your arms out at shoulder height.|Hop or step your feet out and in.|Land softly with bent knees.','Step instead of hopping.');
 x('climber','Mountain Climbers','cardio',2,'Lw','72;180,180;;122,236;249,249@h','72;180,180;;249,249;122,236@h','Hold a high plank.|Run your knees in one at a time.|Keep your hips low and shoulders over your hands.','Raise your hands on a sofa.');
-x('bearcrawl','Bear Crawl','cardio',2,'Lw','86;170,170;190,190;150,245;175,255@b','86;190,190;170,170;175,255;150,245@b','Hover your knees just off the mat.|Take small steps with the opposite hand and foot.|Go two steps forward and two back.','Hold still and lift one hand at a time.');
-x('stepback','Bear Step Backs','cardio',2,'Lw',BEAR,'78;180,180;;245,245;160,245@h','Hover on hands and toes.|Step one foot back to a plank, then return.|Swap legs and keep your hips still.','Lower your knees between steps.');
+x('bearcrawl','Bear Crawl','cardio',2,'Lw','86;170,170;190,190;130,248;155,254@b','86;190,190;170,170;155,254;130,248@b','Hover your knees just off the mat.|Take small steps with the opposite hand and foot.|Go two steps forward and two back.','Hold still and lift one hand at a time.');
+x('stepback','Bear Step Backs','cardio',2,'Lw',BEAR,'78;180,180;;245,245;140,250@h','Hover on hands and toes.|Step one foot back to a plank, then return.|Swap legs and keep your hips still.','Lower your knees between steps.');
 x('jacks','Jumping Jacks','cardio',2,'LjF','0;165,170;195,190;176,180;184,180@b','0;25,8;335,352;155,155;205,205@b','Jump your feet out as your arms swing up.|Jump back in.|Land softly.','Do low-impact jacks.');
 x('stance','Stance Switches','cardio',2,'LjF','8;150,60;210,300;170,185;190,175@b','20;150,60;210,300;125,195;235,165@b','Hop from a narrow stance to a wide half squat.|Hop back in.|Keep the landings quiet.','Step out and in.');
 x('skater','Skater Jumps','cardio',3,'LjF','20;130,120;230,240;165,185;205,250@b','340;120,110;230,240;155,110;195,175@b','Leap sideways from one foot to the other.|Land with a soft knee.|Pause for balance before the next leap.','Step instead of leaping.');

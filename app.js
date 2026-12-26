@@ -30,7 +30,7 @@ const session = (d = UI.day, len = UI.len, ef = UI.effort) => buildSession(week(
 /* ---------- Page state ---------- */
 const UI = { tab: 'today', day: 0, len: S.len, effort: 'normal', q: '', zone: 'All' };
 let T = null;
-const row = (x, sub, extra = '') => `<div class="ex"><button class="open" data-a="info" data-id="${x.id}"><span class="pic">${fig(x, 1)}</span><span class="txt"><b>${esc(x.name)}</b><small>${esc(sub)}</small></span></button>${extra}</div>`;
+const row = (x, sub, extra = '') => `<div class="ex"><button class="open" data-a="info" data-id="${x.id}"><span class="pic">${fig(x, 1, false, true)}</span><span class="txt"><b>${esc(x.name)}</b><small>${esc(sub)}</small></span></button>${extra}</div>`;
 const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${name}">${opts.map(([v, l]) => `<button data-a="${name}" data-v="${v}" aria-pressed="${v == cur}">${l}</button>`).join('')}</div>`;
 const EFF = [['easy', 'Easy'], ['normal', 'Normal'], ['intense', 'Intense']];
 const EFFTXT = { easy: 'Gentler moves, shorter work and longer rests. Good for a long day.', normal: 'Finish each turn feeling you could do 2 or 3 more good reps.', intense: 'Harder moves and shorter rests. Stop when your form slips.' };
@@ -117,11 +117,16 @@ function animate(host, ex) {
   };
   anim = requestAnimationFrame(f);
 }
+/* The numbered positions: start and end of a move, or the one position of a hold. */
+const spots = (ex, flip) => {
+  const list = ex.has('h') ? [[1, 'Hold this position']] : [[0, 'Start'], [1, 'Finish']], tall = frame(ex).stand || /[WVC]/.test(ex.flags);
+  return `<div class="spots${list.length > 1 ? tall ? ' beside' : ' stacked' : ''}">${list.map(([k, t], i) => `<figure>${fig(ex, k, flip, true).replace('<svg ', '<svg preserveAspectRatio="xMidYMax meet" ')}<figcaption>${list.length > 1 ? `<b>${i + 1}</b>` : ''}${t}</figcaption></figure>`).join('')}</div>`;
+};
 function info(id) {
   const e = EX[id], hid = S.hide.includes(id);
-  sheet.innerHTML = `<div class="stack">${fig(e, 1, false, true)}<h2>${esc(e.name)}</h2><ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${e.easier ? `<p class="note"><b>Easier:</b> ${esc(e.easier)}</p>` : ''}
+  sheet.innerHTML = `<div class="stack">${fig(e, 1, false, true)}<h2>${esc(e.name)}</h2>${e.has('h') ? '' : spots(e)}<ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${e.easier ? `<p class="note"><b>Easier:</b> ${esc(e.easier)}</p>` : ''}
   <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.name + ' exercise how to')}" target="_blank" rel="noopener">Find a video of this move on YouTube</a><div class="btns"><button class="btn main" data-a="close">Close</button>${e.slot === 'rest' ? '' : `<button class="btn" data-a="hide" data-id="${id}">${hid ? 'Use this move again' : 'Hide from my sessions'}</button>`}</div></div>`;
-  if (!sheet.open) sheet.showModal(); animate(sheet, e);
+  if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; animate(sheet, e);
 }
 function toast(m) { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 3200); }
 
@@ -135,7 +140,7 @@ function start() {
   T = { s, steps: [{ kind: 'ready', secs: 10, part: 'Get ready' }, ...s.steps], i: 0, left: 10, run: true, at: performance.now(), whole: s.total + 10 };
   T.count = s.steps.filter(x => x.kind === 'work').length;
   try { audio = audio || new (self.AudioContext || self.webkitAudioContext)(); audio.resume(); } catch (e) {}
-  player.hidden = false; document.body.style.overflow = 'hidden'; wake(true); show(); tick();
+  document.querySelectorAll('.toast').forEach(t => t.remove()); player.hidden = false; document.body.style.overflow = 'hidden'; wake(true); show(); tick();
 }
 const ICON = { back: 'M7 5h3v14H7zM20 5v14L10.500 12z', pause: 'M6.500 5H10v14H6.500zM14 5h3.500v14H14z', play: 'M7 4.500v15L19.500 12z', skip: 'M14 5h3v14h-3zM4 5v14l9.500-7z' };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`, RING = 2 * Math.PI * 54;
@@ -147,12 +152,13 @@ function show() {
   player.innerHTML = `<div class="top"><button class="btn" data-a="quit">End</button><div><b id="tot" role="timer" aria-label="Total time left"></b><span>total left</span></div><span>${at} of ${T.count}</span></div>
   <div class="track"><i id="trk"></i></div>
   <div class="nm"><h2>${work ? '' : 'Next: '}${esc(ex.name)}</h2><p><b>${label}</b>${n.side ? `<span>${n.side} side</span>` : ''}</p></div>
-  <div class="stage">${fig(ex, 1, n.side === 'Right', true)}<b id="cd" aria-hidden="true"></b></div>
+  <div class="stage">${work ? fig(ex, 1, n.side === 'Right', true) : spots(ex, n.side === 'Right')}<b id="cd" aria-hidden="true"></b></div>
   <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle id="arc" cx="60" cy="60" r="54" stroke-dasharray="${RING.toFixed(1)}"/></svg><b id="clk" role="timer" aria-label="Seconds left"></b></div>
   <p class="cue" id="cue"></p>
   <div class="ctl"><button data-a="back" aria-label="Back">${icon('back')}</button><button class="p" data-a="pause" aria-label="${T.run ? 'Pause' : 'Resume'}">${icon(T.run ? 'pause' : 'play')}</button><button data-a="skip" aria-label="Skip">${icon('skip')}</button></div>
   <p class="next">${esc(x.kind === 'ready' ? n.part : x.part)}${x.rounds > 1 ? `, round ${x.round} of ${x.rounds}` : ''}. ${work ? after ? 'Next: ' + esc(after.ex.name) + (after.side ? ', ' + after.side.toLowerCase() : '') : 'Last one' : `${n.secs} seconds coming up`}</p>`;
-  animate(player, ex); paint();
+  if (work) animate(player, ex); else cancelAnimationFrame(anim);
+  paint();
   if (work) beep(1040, .4); if (x.kind === 'ready' || (x.kind === 'rest' && !x.sw)) say((x.kind === 'ready' ? 'Get ready. ' : 'Rest. Next, ') + ex.name + (n.side ? ', ' + n.side + ' side' : '')); else if (x.sw) say('Switch sides'); else if (T.i && T.steps[T.i - 1].kind === 'work') say(ex.name + (x.side ? ', ' + x.side + ' side' : ''));
 }
 function paint() {
