@@ -42,6 +42,8 @@ function pool(slot, week, effort, p) {
   if (slot === 'push') { while (L > 0 && !(out = list.filter(e => e.level === L)).length) L--; }
   else { out = list.filter(e => e.level === L); for (let k = L - 1; k > 0 && out.length < 6; k--) out = out.concat(list.filter(e => e.level === k)); if (L === 1 && week > 2 && effort !== 'easy') out = out.concat(list.filter(e => e.level === 2)); }
   if (!out.length) out = list;
+  /* Prefer moves with a moving clip where there are enough. Harder still-picture moves stay in, so the level doesn't drop. */
+  const seen = out.filter(e => e.clip || (L > 1 && e.level === L)); if (seen.filter(e => e.clip).length > 2) out = seen;
   return out.sort((a, b) => hash(a.id) - hash(b.id));
 }
 /* One exercise per slot. Position in the rotation moves on every time a slot is used, so nothing returns until its pool is used up. */

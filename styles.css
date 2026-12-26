@@ -16,7 +16,7 @@ nav button[aria-current=page]{background:var(--blush);color:#4a0f31}
 .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
 .days button{padding:6px 2px;border-radius:14px;background:#ffffff1f;color:var(--on);font-size:14px;font-weight:600;line-height:1.2}
 .days button b{display:block;height:22px;font-size:13px}.days button[aria-pressed=true]{background:var(--blush);color:#4a0f31}.days svg{width:18px;height:18px}
-.reel{position:relative;height:290px;background:var(--panel);color:#12324a;border-radius:24px;overflow:hidden}.reel figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .18s}.reel figure.on{opacity:1}
+.reel{position:relative;height:290px;background:var(--panel);color:#12324a;border-radius:24px;overflow:hidden}.reel figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .18s}.reel figure.on{opacity:1}.reel.clip figure{transition:none}
 .reel img{display:block;width:100%;height:100%;object-fit:contain}.reel figcaption{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
 .reel b,.spots b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#12324a;color:#fff;font-size:16px}img.flip{transform:scaleX(-1)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px;background:#0000002e}

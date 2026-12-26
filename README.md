@@ -20,10 +20,12 @@ The main squat, deadlift and row stay for four weeks. Other moves rotate. The ke
 
 ## Files
 
-- `exercises.js`: 223 moves with instructions, levels, equipment and picture names
-- `img/`: the pictures, one for each position of a move
+- `exercises.js`: 234 moves with instructions, levels, equipment and picture names
+- `anim/`: moving clips of a woman, used where one exists for the move
+- `img/`: still pictures, one for each position of a move
+- `tools/clips.py`: rebuilds `anim/` and `img/w-*` from the OpenReps `gh-pages` branch
 - `tools/pictures.py`: rebuilds `img/` from a clone of the RepDB repository
-- `tools/bundle.py`: writes `dist/`, a copy with all pictures in one file
+- `tools/bundle.py`: writes `dist/`, a copy with all still pictures in one file
 - `plan.js`: weekly structure, progression and session timing
 - `app.js`, `styles.css`, `index.html`: the interface and HIIT timer
 - `test.js`: run `node test.js` to check 6,480 combinations of week, day, length, effort and settings
@@ -32,9 +34,10 @@ The main squat, deadlift and row stay for four weeks. Other moves rotate. The ke
 
 In the repository's Settings, open Pages, choose "Deploy from a branch", then `main` and `/ (root)`. On a free GitHub account the repository has to be public first.
 
-## Pictures
+## Clips and pictures
 
-[Exercise data by RepDB (repdb.co)](https://repdb.co), free tier. The pictures are free to use inside an app with this credit. They may not be republished as a dataset or used as input for generative AI. See the [RepDB licence](https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md).
+- Moving clips: exercise animations by [OpenReps](https://github.com/murillowelsi/openreps), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed here: skin colour added, resized, and most clips slowed down.
+- Still pictures: [Exercise data by RepDB (repdb.co)](https://repdb.co), free tier. The pictures are free to use inside an app with this credit. They may not be republished as a dataset or used as input for generative AI. See the [RepDB licence](https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md).
 
 ## Safety
 

@@ -16,7 +16,9 @@ for (const [pn, p] of Object.entries(profiles)) for (let w = 1; w <= 20; w++) fo
   if (ef === 'easy' && s.items.some(i => i.ex.has('j'))) fail(id + ' jump on easy');
 }
 console.log(`${n} sessions, ${bad} failures, length off by ${lo} to ${hi} s`);
-const need = new Set(); for (const e of Object.values(EX)) for (let i = 1; i <= e.n; i++) { need.add(`${e.pic}-${i}.webp`); if (!fs.existsSync(`${__dirname}/img/${e.pic}-${i}.webp`)) fail('no picture for ' + e.id); }
+const need = new Set(); for (const e of Object.values(EX)) if (e.clip && !fs.existsSync(`${__dirname}/anim/${e.clip}.webp`)) fail('no clip for ' + e.id);
+{ const s = { main: [0, 0], all: [0, 0] }; for (let w = 1; w <= 12; w++) for (let d = 0; d < 6; d++) for (const x of buildSession(w, d, 15, 'normal', base).steps) if (x.kind === 'work') { s.all[1] += x.secs; if (x.ex.clip) s.all[0] += x.secs; if (x.round) { s.main[1] += x.secs; if (x.ex.clip) s.main[0] += x.secs; } } console.log('time with a moving clip: main sets', Math.round(100 * s.main[0] / s.main[1]) + '%, everything', Math.round(100 * s.all[0] / s.all[1]) + '%'); }
+ for (const e of Object.values(EX)) for (let i = 1; i <= e.n; i++) { need.add(`${e.pic}-${i}.webp`); if (!fs.existsSync(`${__dirname}/img/${e.pic}-${i}.webp`)) fail('no picture for ' + e.id); }
 for (const f of fs.readdirSync(__dirname + '/img')) if (!need.has(f)) fail('unused picture ' + f);
 console.log(Object.keys(EX).length, 'moves,', need.size, 'pictures');
 for (const len of [10, 15, 20]) { console.log('len', len);

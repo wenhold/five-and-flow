@@ -18,7 +18,6 @@ MADE = {
     'high-knees-switch': ['high-knees-main', '~high-knees-main'],
     'squat-reach': ['bodyweight-squat-peak', 'bodyweight-overhead-press-peak'],
     'step-burpee': ['jump-squat-start', 'high-plank-main', 'bodyweight-squat-start'],
-    'burpee': ['jump-squat-start', 'high-plank-main', 'jump-squat-peak'],
     'cat-cow-flow': ['cat-cow-main', 'cat-stretch-main'],
 }
 
@@ -42,9 +41,10 @@ def frames(pic, n):
     assert len(names) == n, pic
     return [load(f) for f in names]
 
-pics = sorted(set(re.findall(r"^x\((?:'(?:[^'\\]|\\.)*',){3}\d,'[a-z]*','([^']+)'", open(os.path.join(HERE, 'exercises.js')).read(), re.M)))
+pics = sorted(p for p in set(re.findall(r"^x\((?:'(?:[^'\\]|\\.)*',){3}\d,'[a-z]*','([^']+)'", open(os.path.join(HERE, 'exercises.js')).read(), re.M)) if p[0] != '@')
 os.makedirs(OUT, exist_ok=True)
-for f in os.listdir(OUT): os.remove(os.path.join(OUT, f))
+for f in os.listdir(OUT):
+    if not f.startswith('w-'): os.remove(os.path.join(OUT, f))
 for p in pics:
     pic, _, n = p.partition('*'); fs = frames(pic, int(n or 2))
     # The same scale for every position of a move; each picture is centred sideways and shares the floor line.

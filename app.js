@@ -34,8 +34,13 @@ let T = null;
 const src = (x, i) => { const f = `${x.pic}-${i + 1}`; return typeof PICS === 'object' ? PICS[f] : `img/${f}.webp`; };
 const pic = (x, i = x.n - 1, flip = false, alt = '') => `<img src="${src(x, i)}" width="440" height="440" alt="${esc(alt)}" draggable="false"${flip ? ' class="flip"' : ''}>`;
 const POS = x => x.n === 1 ? ['Hold this position'] : x.n === 2 ? ['Start', 'Finish'] : ['Start', 'Middle', 'Finish'];
-/* The large view: positions take turns, with a numbered label. */
-const reel = (x, flip) => `<div class="reel" role="img" aria-label="${esc(x.name)}: ${x.n > 1 ? x.n + ' positions shown in turn' : 'position to hold'}">${POS(x).map((t, i) => `<figure${i ? '' : ' class="on"'}>${pic(x, i, flip)}${x.n > 1 ? `<figcaption><b>${i + 1}</b>${t}</figcaption>` : ''}</figure>`).join('')}</div>`;
+/* The large view: a moving clip where there is one, otherwise the numbered positions take turns. */
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const reel = (x, flip) => {
+  const label = `role="img" aria-label="${esc(x.name)}"`;
+  if (x.clip && !calm()) return `<div class="reel clip" ${label}><figure class="on">${pic(x, 0, flip)}</figure><figure>${pic(x, 0, flip).replace(/src="[^"]*"/, `src="anim/${x.clip}.webp"`)}</figure></div>`;
+  return `<div class="reel" ${label}>${POS(x).map((t, i) => `<figure${i ? '' : ' class="on"'}>${pic(x, i, flip)}${x.n > 1 ? `<figcaption><b>${i + 1}</b>${t}</figcaption>` : ''}</figure>`).join('')}</div>`;
+};
 const row = (x, sub, extra = '') => `<div class="ex"><button class="open" data-a="info" data-id="${x.id}"><span class="pic">${pic(x).replace('<img ', '<img loading="lazy" ')}</span><span class="txt"><b>${esc(x.name)}</b><small>${esc(sub)}</small></span></button>${extra}</div>`;
 const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${name}">${opts.map(([v, l]) => `<button data-a="${name}" data-v="${v}" aria-pressed="${v == cur}">${l}</button>`).join('')}</div>`;
 const EFF = [['easy', 'Easy'], ['normal', 'Normal'], ['intense', 'Intense']];
@@ -103,13 +108,18 @@ function guideView() {
   <li>Varied workouts were more motivating in a small study of 19 trained men. ${link('https://pmc.ncbi.nlm.nih.gov/articles/PMC6934277', 'Baz-Valle, 2019')}</li>
   <li>A push-up at a raised surface or on your knees lifts about 41 to 55% of your body weight, against 64% for a full one. ${link('https://breakingmuscle.com/fitness/kinetic-analysis-of-the-push-up-which-version-is-hardest', 'Push-up force study, summary')}</li>
   <li>Training one area doesn't burn fat from that area. Core work builds the muscle. Fat loss comes from food, sleep and total activity. ${link('https://doi.org/10.5114/HM.2022.110373', 'Review of 13 studies, 2022')}</li>
-  <li>About 10 minutes of stretching a muscle per week gave the best flexibility gains. A short weekly flow gives less than that per muscle, so the cool-downs count too. ${link('https://www.sciencealert.com/improving-flexibility-is-surprisingly-easy-study-says-heres-how', 'Summary of a 189-study review')}</li></ul><h2>Pictures</h2><p>${link('https://repdb.co', 'Exercise data by RepDB (repdb.co)')}. In a few pictures the person uses a gym bench. A firm sofa, a sturdy chair or the floor works too, as the steps explain.</p><p style="margin-top:20px"><button class="btn main" data-a="tab" data-v="setup">Change settings</button></p></section>`;
+  <li>About 10 minutes of stretching a muscle per week gave the best flexibility gains. A short weekly flow gives less than that per muscle, so the cool-downs count too. ${link('https://www.sciencealert.com/improving-flexibility-is-surprisingly-easy-study-says-heres-how', 'Summary of a 189-study review')}</li></ul><h2>Pictures</h2><p>Moving clips: exercise animations by ${link('https://github.com/murillowelsi/openreps', 'OpenReps')} (${link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}), with colours and speed changed. The red areas are the muscles that work. Still pictures: ${link('https://repdb.co', 'Exercise data by RepDB (repdb.co)')}.</p><p>In a few pictures the person uses a gym bench. A firm sofa, a sturdy chair or the floor works too, as the steps explain.</p><p style="margin-top:20px"><button class="btn main" data-a="tab" data-v="setup">Change settings</button></p></section>`;
 }
 
 /* ---------- Exercise details ---------- */
 /* Show the next position every second and a half, faster for cardio. */
 function animate(host, ex) {
   clearInterval(anim); const f = [...host.querySelectorAll('.reel figure')]; if (f.length < 2) return;
+  /* A clip starts once it has loaded, and gives way to the still start position while paused. */
+  if (f[0].parentNode.matches('.clip')) {
+    const m = f[1].firstChild, swap = () => { const go = m.complete && m.naturalWidth > 0 && !(T && !T.run && !T.over); f[0].className = go ? '' : 'on'; f[1].className = go ? 'on' : ''; if (!m.isConnected) clearInterval(anim); };
+    m.onload = swap; anim = setInterval(swap, 120); return swap();
+  }
   let i = 0; anim = setInterval(() => {
     if (!f[0].isConnected) return clearInterval(anim); if (T && !T.run && !T.over) return;
     f[i].className = ''; i = (i + 1) % f.length; f[i].className = 'on';
@@ -119,9 +129,9 @@ function animate(host, ex) {
 const spots = (ex, flip) => `<div class="spots n${ex.n}">${POS(ex).map((t, i) => `<figure>${pic(ex, i, flip, `${ex.name}, ${t.toLowerCase()}`)}<figcaption>${ex.n > 1 ? `<b>${i + 1}</b>` : ''}${t}</figcaption></figure>`).join('')}</div>`;
 function info(id) {
   const e = EX[id], hid = S.hide.includes(id);
-  sheet.innerHTML = `<div class="stack"><h2>${esc(e.name)}</h2>${spots(e)}<ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${e.easier ? `<p class="note"><b>Easier:</b> ${esc(e.easier)}</p>` : ''}
+  sheet.innerHTML = `<div class="stack"><h2>${esc(e.name)}</h2>${e.clip ? reel(e) : ''}${e.n > 1 || !e.clip ? spots(e) : ''}<ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${e.easier ? `<p class="note"><b>Easier:</b> ${esc(e.easier)}</p>` : ''}
   <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.name + ' exercise how to')}" target="_blank" rel="noopener">Find a video of this move on YouTube</a><div class="btns"><button class="btn main" data-a="close">Close</button>${e.slot === 'rest' ? '' : `<button class="btn" data-a="hide" data-id="${id}">${hid ? 'Use this move again' : 'Hide from my sessions'}</button>`}</div></div>`;
-  if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
+  if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; animate(sheet, e);
 }
 function toast(m) { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 3200); }
 
@@ -153,6 +163,8 @@ function show() {
   <div class="ctl"><button data-a="back" aria-label="Back">${icon('back')}</button><button class="p" data-a="pause" aria-label="${T.run ? 'Pause' : 'Resume'}">${icon(T.run ? 'pause' : 'play')}</button><button data-a="skip" aria-label="Skip">${icon('skip')}</button></div>
   <p class="next">${esc(x.kind === 'ready' ? n.part : x.part)}${x.rounds > 1 ? `, round ${x.round} of ${x.rounds}` : ''}. ${work ? after ? 'Next: ' + esc(after.ex.name) + (after.side ? ', ' + after.side.toLowerCase() : '') : 'Last one' : `${n.secs} seconds coming up`}</p>`;
   if (work) animate(player, ex); else clearInterval(anim);
+  if (after && after.ex.clip) new Image().src = `anim/${after.ex.clip}.webp`;
+  if (!work && ex.clip) new Image().src = `anim/${ex.clip}.webp`;
   if (after) for (let i = 0; i < after.ex.n; i++) new Image().src = src(after.ex, i);
   paint();
   if (work) beep(1040, .4); if (x.kind === 'ready' || (x.kind === 'rest' && !x.sw)) say((x.kind === 'ready' ? 'Get ready. ' : 'Rest. Next, ') + ex.name + (n.side ? ', ' + n.side + ' side' : '')); else if (x.sw) say('Switch sides'); else if (T.i && T.steps[T.i - 1].kind === 'work') say(ex.name + (x.side ? ', ' + x.side + ' side' : ''));
