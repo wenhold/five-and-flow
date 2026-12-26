@@ -37,9 +37,11 @@ function frame(ex) {
   const a0 = joints(A, front), lo = Math.min(...xs), hi = Math.max(...xs);
   return cache[ex.id] = { A, B, front, dx: 120 - (lo + hi) / 2, a0, lo, hi };
 }
+/* Holds breathe very slightly so the figure is never frozen. */
+const f0 = ex => ex.flags.includes('h');
 const path = pts => 'M' + pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
 function figInner(ex, k) {
-  const c = frame(ex), j = joints(mix(c.A, c.B, k), c.front), f = s => ex.flags.includes(s);
+  const c = frame(ex), p = mix(c.A, c.B, k), j = joints(f0(ex) ? { ...p, t: p.t + 1.6 * k } : p, c.front), f = s => ex.flags.includes(s);
   let props = '';
   if (f('W')) { const w = ex.id === 'swings' ? c.a0.b[2][0] - 8 : c.a0.hip[0] - 9; props += `<path class="prop" d="M${w - 8} -10h8V${FLOOR}h-8z"/>`; }
   if (f('V')) { const w = c.a0.a[2][0] + 6; props += `<path class="prop" d="M${w} -10h8V${FLOOR}h-8z"/>`; }
@@ -47,7 +49,7 @@ function figInner(ex, k) {
   if (f('B')) { const q = ex.id === 'bulgarian' || ex.slot === 'bridge' ? c.a0.m[2] : c.a0.l[1]; props += `<rect class="prop" x="${q[0] - (ex.id === 'bulgarian' ? 42 : 10)}" y="${q[1] + 8}" width="52" height="${Math.max(4, FLOOR - q[1] - 8)}" rx="3"/>`; }
   const bell = q => `<circle class="gear" cx="${q[0]}" cy="${q[1] + 14}" r="9"/><path class="handle" d="M${q[0] - 5} ${q[1] + 7}v-6h10v6"/>`;
   const dumb = q => `<path class="gear" d="M${q[0] - 9} ${q[1] - 5}h5v3h8v-3h5v10h-5v-3h-8v3h-5z"/>`;
-  const near = ex.id === 'kbbridge' ? bell([j.hip[0] + 4, j.hip[1] - 30]) : f('k') ? bell(j.a[2]) : f('d') ? dumb(j.a[2]) : '', far = f('d') ? dumb(j.b[2]) : '';
+  const near = ex.id === 'kbbridge' ? bell([j.hip[0] + 4, j.hip[1] - 30]) : f('k') ? bell(j.a[2]) : f('d') ? dumb(j.a[2]) : '', far = f('d') && !['armrow', 'armrowpause', 'suitmarch'].includes(ex.id) ? dumb(j.b[2]) : '';
   return `${props}<g><path class="far" d="${path(j.b)}"/>${far}<path class="far" d="${path(j.m)}"/>` +
     `<path class="trunk" d="${path([j.hip, j.sh])}"/><circle class="head" cx="${j.head[0]}" cy="${j.head[1]}" r="10.5"/>` +
     `<path class="near" d="${path(j.l)}"/><path class="near arm" d="${path(j.a)}"/>${near}</g>`;

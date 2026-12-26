@@ -5,8 +5,8 @@ const { EX, DAYS, ZONE, buildSession, allowed, fig } = c, base = { hide: [], gea
 let n = 0, bad = 0; const fail = m => { if (bad++ < 25) console.log('FAIL', m); };
 const profiles = { base, bare: { ...base, gear: [] }, sore: { ...base, sore: ['w', 'n', 'b'], jumps: false }, bareSore: { hide: [], gear: [], sore: ['w', 'n', 'b'], jumps: false, push: 1 }, strong: { ...base, push: 4 } };
 let lo = 9e9, hi = -9e9;
-for (const [pn, p] of Object.entries(profiles)) for (let w = 1; w <= 20; w++) for (let d = 0; d < 6; d++) for (const len of [10, 15, 20]) for (const ef of ['easy', 'normal', 'intense']) for (const adj of [-2, 0, 2]) {
-  const s = buildSession(w, d, len, ef, p, adj), id = [pn, w, d, len, ef, adj].join('/'); n++;
+for (const [pn, p] of Object.entries(profiles)) for (let w = 1; w <= 20; w++) for (let d = 0; d < 6; d++) for (const len of [10, 15, 20]) for (const ef of ['easy', 'normal', 'intense']) {
+  const s = buildSession(w, d, len, ef, p), id = [pn, w, d, len, ef].join('/'); n++;
   const diff = s.total - len * 60; lo = Math.min(lo, diff); hi = Math.max(hi, diff);
   if (diff > 16 || diff < -75) fail(`${id} off by ${diff}s`);
   if (s.steps.some(x => !(x.secs > 0) || !x.kind)) fail(id + ' bad step');

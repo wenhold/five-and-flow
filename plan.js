@@ -13,7 +13,7 @@ const PHASES = ['Foundation', 'Build', 'Strong'];
 /* [work, rest, hold] in seconds at normal effort. Rest eases at weeks 5 and 9, when harder moves arrive. */
 const LADDER = [[30, 25, 20], [30, 20, 25], [35, 20, 30], [40, 20, 35], [35, 20, 30], [40, 20, 35], [40, 15, 40], [45, 15, 45], [40, 20, 40], [40, 15, 45], [45, 15, 50], [50, 15, 60]];
 /* The same main lift stays for four weeks so that progress can be felt; everything else rotates. */
-const ANCHOR = { squat: ['tempo', 'goblet', 'gobletpause'], hinge: ['kbdl', 'kbsumo', 'suitcase'], pull: ['dbrow', 'kbrow', 'kbrowpause'] };
+const ANCHOR = { squat: ['tempo', 'goblet', 'gobletpause'], hinge: ['kbdl', 'kbsumo', 'slrdld'], pull: ['dbrow', 'armrow', 'armrowpause'] };
 const ANCHORS = new Set(Object.values(ANCHOR).flat());
 const EFFORT = {
   easy: { shift: -1, work: .85, rest: 1.4, hold: .75, brk: 40 },
@@ -26,9 +26,9 @@ const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.c
 const effWeek = w => w <= 12 ? w : 9 + (w - 9) % 4;
 const phaseOf = w => Math.floor((effWeek(w) - 1) / 4);
 
-function timing(week, effort, adj = 0) {
+function timing(week, effort) {
   const [w, r, h] = LADDER[effWeek(week) - 1], e = EFFORT[effort];
-  return { work: clamp(r5(w * e.work + adj * 5), 20, 60), rest: clamp(r5(r * e.rest - adj * 5), 10, 45), hold: clamp(r5(h * e.hold + adj * 5), 10, 75), brk: e.brk };
+  return { work: clamp(r5(w * e.work), 20, 60), rest: clamp(r5(r * e.rest), 10, 45), hold: clamp(r5(h * e.hold), 10, 75), brk: e.brk };
 }
 function allowed(ex, p) {
   const no = f => ex.has(f);
@@ -86,8 +86,8 @@ function mobility(kind, zone, week, day, n, secs, p) {
   for (let k = 0; k < ok.length && left > 0; k++) { const e = ok[(at + k) % ok.length], c = e.has('s') ? 2 : 1; if (c <= left) { out.push({ ex: e, secs }); left -= c; } }
   return out;
 }
-function buildSession(week, day, len, effort, p, adj = 0, swaps = {}) {
-  const f = FRAME[len], t = timing(week, effort, adj), steps = [];
+function buildSession(week, day, len, effort, p, swaps = {}) {
+  const f = FRAME[len], t = timing(week, effort), steps = [];
   const add = (s) => steps.push(s);
   const play = (ex, secs, part, extra = {}) => {
     if (ex.has('s')) { add({ kind: 'work', ex, secs, side: 'Left', part, ...extra }); if (part.startsWith('Block') || part === 'Finisher') add({ kind: 'rest', secs: SWITCH, sw: true, ex, side: 'Right', part, ...extra }); add({ kind: 'work', ex, secs, side: 'Right', part, ...extra }); }
